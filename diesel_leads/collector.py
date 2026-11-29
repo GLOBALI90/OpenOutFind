@@ -64,9 +64,46 @@ BUYER_SECTOR_TERMS = {
     "lubricant_base_oil": ("base oil refinery", "lubricant manufacturer", "lubricating oil producer", "base oil feedstock", "تولید روغن پایه", "روغن روانکار", "مصنع زيوت التشحيم", "منتج زيوت الأساس"),
     "lpg_bulk_distribution": ("LPG distributor", "propane importer", "butane importer", "bulk LPG terminal", "گاز مایع عمده", "موزع الغاز المسال", "مستورد البروبان", "مستورد البيوتان"),
     "aviation_fuel_qualified": ("aviation fuel supplier", "airport fuel procurement", "jet fuel importer", "سوخت‌رسانی فرودگاهی", "توريد وقود الطائرات", "مشتريات وقود الطيران"),
+    "power_generation_energy": ("power plant fuel procurement", "thermal power station", "power generation fuel", "electricity generation plant", "fuel oil power station", "نیروگاه حرارتی", "خرید سوخت نیروگاه", "تولید برق", "محطة توليد الكهرباء", "محطة كهرباء", "وقود محطات الطاقة"),
+    "cement_ceramics_bricks": ("cement manufacturer", "cement plant", "brick factory", "ceramic manufacturer", "kiln fuel procurement", "کارخانه سیمان", "تولید سیمان", "کارخانه آجر", "سرامیک صنعتی", "مصنع الاسمنت", "مصنع الطوب", "مصنع السيراميك"),
+    "steel_metal_processing": ("steel mill", "steel manufacturer", "metal smelter", "foundry", "metal processing plant", "فولادسازی", "کارخانه فولاد", "ذوب فلزات", "ریخته گری", "مصنع الحديد والصلب", "مصهر المعادن"),
+    "glass_industrial_heating": ("glass manufacturer", "glass factory", "industrial furnace", "industrial boiler fuel", "شیشه سازی", "کارخانه شیشه", "کوره صنعتی", "بویلر صنعتی", "مصنع الزجاج", "الأفران الصناعية"),
+    "marine_bunkering_shipping": ("marine bunker fuel buyer", "bunker supplier", "port fuel procurement", "ship fuel distributor", "کشتی سوخت رسانی", "سوخت دریایی", "خرید سوخت کشتی", "وقود السفن", "تموين السفن", "وقود بحري"),
+    "mining_heavy_equipment": ("mining operator fuel procurement", "mine operations diesel", "quarry operator fuel", "heavy equipment fleet fuel", "معدن و ماشین آلات معدنی", "مصرف سوخت معدن", "معدات التعدين", "وقود معدات ثقيلة"),
+    "commercial_transport_fleets": ("commercial truck fleet fuel", "logistics fleet fuel procurement", "transport company fuel buyer", "fleet refuelling", "شرکت حمل و نقل ناوگان", "خرید سوخت ناوگان", "أسطول النقل", "شراء وقود الشاحنات"),
+    "industrial_boilers_generators": ("industrial boiler fuel", "generator fuel procurement", "captive power generator", "industrial heating fuel", "مصرف سوخت دیگ بخار", "خرید سوخت ژنراتور صنعتی", "غلايات صناعية", "مولدات صناعية"),
+    "chemical_processing": ("chemical processing plant", "chemical manufacturer feedstock", "industrial chemical production", "کارخانه مواد شیمیایی", "تولید مواد شیمیایی", "مصنع كيماويات", "الصناعات الكيميائية"),
     "procurement_evidence": ("request for quotation", "RFQ", "purchase tender", "procurement notice", "supplier registration", "import tender", "درخواست خرید", "مناقصه خرید", "طلب شراء", "مناقصة توريد", "طلب عرض أسعار"),
 }
 CONTACT_PATH_HINTS = ("contact", "about", "company", "location", "procurement", "fuel", "fleet", "operations", "services", "projects", "facilities", "energy", "business")
+
+# Hard exclusions: this project finds commercial buyers, not cultural, religious,
+# educational, entertainment, tourism, media, or community organizations.
+NONCOMMERCIAL_HOST_MARKERS = (
+    "museum", "theatre", "theater", "gallery", "heritage", "tourism", "tourist",
+    "hotel", "resort", "school", "university", "college", "academy", "church",
+    "mosque", "temple", "festival", "sportsclub", "footballclub", "charity",
+    "nonprofit", "non-profit", "library", "newspaper", "radio", "television",
+    "cinema", "wedding", "artscenter", "culturalcenter",
+)
+NONCOMMERCIAL_TITLE_PHRASES = (
+    "museum", "art gallery", "cultural center", "cultural centre", "heritage site",
+    "tourism board", "tourist attraction", "travel guide", "religious institution",
+    "place of worship", "school website", "university department", "sports club",
+    "football club", "music festival", "film festival", "wedding venue",
+    "community arts", "theatre company", "theater company",
+)
+
+def _is_noncommercial_or_cultural_site(host: str, title_text: str = "") -> bool:
+    host_key = (host or "").lower().removeprefix("www.")
+    labels = tuple(part for part in re.split(r"[^a-z0-9]+", host_key) if part)
+    if any(marker in labels or marker in host_key for marker in NONCOMMERCIAL_HOST_MARKERS):
+        return True
+    if host_key.endswith((".edu", ".edu.ir", ".ac.ir", ".school", ".museum")):
+        return True
+    title = " ".join((title_text or "").lower().split())
+    return any(phrase in title for phrase in NONCOMMERCIAL_TITLE_PHRASES)
+
 
 
 class PageParser(HTMLParser):
@@ -323,6 +360,10 @@ def collect_company(seed_url: str, market: str, max_pages: int = 5) -> dict | No
         time.sleep(0.25)
 
     combined = " ".join(all_text).lower()
+    page_titles = " ".join([company_name, " ".join(all_text[:1])])
+    if _is_noncommercial_or_cultural_site(host, page_titles):
+        print(f"REJECT_NONCOMMERCIAL_OR_CULTURAL domain={host}")
+        return None
     product_evidence = {
         category: sorted({term for term in terms if term in combined})
         for category, terms in FUEL_PRODUCT_TERMS.items()
