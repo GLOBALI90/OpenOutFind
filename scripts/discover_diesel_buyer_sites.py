@@ -115,6 +115,8 @@ AFGHANISTAN_SOURCE_QUERIES = [
 ]
 
 SOURCE_QUERIES = {
+    "Iran": [("fuel_importers", "Iran licensed petroleum products distributors diesel gasoil importers official company"), ("industrial_consumers", "Iran cement mining power plant transport fleet diesel fuel procurement company"), ("purchase_intent", "Iran diesel gasoil EN590 purchase tender procurement RFQ company")],
+    "Iraq": [("fuel_importers", "Iraq petroleum products diesel gasoil importers distributors official company"), ("industrial_consumers", "Iraq cement mining power plants logistics diesel procurement company"), ("purchase_intent", "Iraq diesel gasoil EN590 purchase tender procurement RFQ company")],
     "Afghanistan": AFGHANISTAN_SOURCE_QUERIES,
     "Egypt": [
         ("official_petroleum_sector", 'Egypt official petroleum companies fuel distribution diesel importer EGPC supplier'),
@@ -219,7 +221,7 @@ def main() -> int:
                 domain = domain_key(url)
                 if parsed.scheme not in {"http", "https"} or not domain:
                     continue
-                if host in BLOCKED_HOSTS or any(host.endswith("." + blocked) for blocked in BLOCKED_HOSTS):
+                if host in BLOCKED_HOSTS or any(host.endswith("." + blocked) for blocked in BLOCKED_HOSTS) or host.endswith((".edu", ".edu.ir", ".gov", ".gov.ir", ".gov.iq", ".news")):
                     continue
                 if domain in existing or domain in seen:
                     continue
