@@ -1,4 +1,4 @@
-"""Read, merge and idempotently upsert diesel research into the existing Leads tab."""
+"""Read, merge and idempotently upsert Iranian refinery product buyer research into Leads."""
 from __future__ import annotations
 
 import json
@@ -12,9 +12,9 @@ import requests
 
 LIST_FIELDS = {
     "commercial_emails", "business_phones", "whatsapp_numbers", "whatsapp_evidence",
-    "diesel_evidence_terms", "fuel_product_categories", "fuel_product_evidence_terms", "source_urls",
+    "diesel_evidence_terms", "fuel_product_categories", "fuel_product_evidence_terms", "purchase_intent_evidence", "source_urls",
 }
-DICT_FIELDS = {"sector_evidence", "fuel_product_evidence_terms"}
+DICT_FIELDS = {"sector_evidence", "fuel_product_evidence_terms", "refinery_product_evidence"}
 
 
 def _domain_key(value: object) -> str:
