@@ -300,17 +300,21 @@ def main() -> int:
                 # Do not treat the generic word "company" as buyer relevance. Require
                 # an industrial, manufacturing, importing, distribution, or purchasing signal.
                 buyer_signal = any(term in searchable for term in ("importer", "importers", "import", "distribut", "procurement", "purchase", "buyer", "industrial", "manufacturer", "manufacturing", "factory", "factories", "plant", "terminal", "tender", "rfq", "consumer", "مستورد", "واردکننده", "تولیدکننده", "کارخانه", "مصرف کننده", "خریدار", "خرید", "مصنع", "شركة صناعية", "مناقصة", "مشتري", "مستهلك", "موزع", "توريد", "شراء"))
-                # A prospect seed must show BOTH a target petroleum product and a
-                # buyer/consumer/procurement signal in its title or snippet. Accepting
-                # either side alone admitted unrelated sites (generic retailers, IT sites,
-                # or companies with no refinery-product evidence).
-                if fuel_signal and not buyer_signal:
+                # Search-result snippets are incomplete: many genuine industrial buyers
+                # never mention the fuel/product on the search-result card. Curated queries
+                # are already product + buyer-category specific, so let those results reach
+                # the website crawler for full-page verification. For general web queries,
+                # require at least an explicit buyer/consumer signal; product-only results
+                # are often suppliers or unrelated product pages, not confirmed buyers.
+                curated_query = source_name != "general_public_web"
+                if fuel_signal and not buyer_signal and not curated_query:
                     diagnostics["product_only"] += 1
                     continue
                 if buyer_signal and not fuel_signal:
                     diagnostics["buyer_only"] += 1
-                    continue
-                if not (fuel_signal and buyer_signal):
+                elif not fuel_signal and not buyer_signal and curated_query:
+                    diagnostics["curated_query_candidate"] = diagnostics.get("curated_query_candidate", 0) + 1
+                elif not fuel_signal and not buyer_signal:
                     diagnostics["no_relevance_signal"] += 1
                     continue
                 parsed = urlparse(url)
