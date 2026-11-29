@@ -173,11 +173,21 @@ def _robots_parser(base_url: str) -> urllib.robotparser.RobotFileParser:
     parser.set_url(robots_url)
     try:
         request = urllib.request.Request(robots_url, headers={"User-Agent": USER_AGENT})
-        with urllib.request.urlopen(request, timeout=3) as response:
+        with urllib.request.urlopen(request, timeout=5) as response:
             parser.parse(response.read(256_000).decode("utf-8", "replace").splitlines())
-    except Exception:
-        # If robots.txt cannot be read, fail closed for this pilot.
+    except urllib.error.HTTPError as exc:
+        # RFC 9309 treats a missing robots.txt (404/410) as unavailable, not as
+        # a blanket prohibition. Explicit access-denial and server errors remain closed.
+        if exc.code in {404, 410}:
+            parser.parse(["User-agent: *", "Allow: /"])
+            print(f"ROBOTS_NOT_FOUND_ALLOW domain={parsed.hostname} status={exc.code}")
+        else:
+            parser.parse(["User-agent: *", "Disallow: /"])
+            print(f"ROBOTS_UNAVAILABLE_BLOCK domain={parsed.hostname} status={exc.code}")
+    except Exception as exc:
+        # Network/server failures remain fail-closed; never bypass an unknown policy.
         parser.parse(["User-agent: *", "Disallow: /"])
+        print(f"ROBOTS_FETCH_FAILED_BLOCK domain={parsed.hostname} reason={type(exc).__name__}")
     return parser
 
 
