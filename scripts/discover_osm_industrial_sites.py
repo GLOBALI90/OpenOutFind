@@ -17,9 +17,9 @@ from urllib.parse import urlparse
 
 INDEX_URL = "https://download.geofabrik.de/index-v1.json"
 REGIONS = {
-    "Iran": ["asia/iran"],
-    "Iraq": ["asia/iraq"],
-    "Afghanistan": ["asia/afghanistan"],
+    "Iran": ["iran"],
+    "Iraq": ["iraq"],
+    "Afghanistan": ["afghanistan"],
     "Egypt": ["egypt"],
     "Morocco": ["morocco"],
 }
