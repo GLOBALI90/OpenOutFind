@@ -155,9 +155,6 @@ jobs:
         run: |
           python diesel_leads/collector.py --seeds diesel_seeds.txt --market "$MARKET" --max-pages "${{ inputs.max_pages_per_company || '3' }}" --max-domains 250 --max-seconds 3000 --target-new "$TARGET_NEW" --output diesel_leads.jsonl
 
-      - name: Add matching public OSM contacts
-        run: python scripts/enrich_leads_from_osm.py diesel_leads.jsonl osm_buyer_evidence.csv
-
       - name: Save new leads and refresh existing companies in Google Sheets
         env:
           GOOGLE_SHEETS_API_URL: ${{ secrets.GOOGLE_SHEETS_API_URL }}
