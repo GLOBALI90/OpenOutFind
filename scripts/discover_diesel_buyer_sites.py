@@ -149,12 +149,14 @@ SOURCE_QUERIES = {
         ("industrial_consumers", "Iran industrial manufacturers power plants cement asphalt paint resin fertilizer lubricant petrochemical companies buying petroleum refinery products"),
         ("purchase_intent", "Iran refinery petroleum products purchase tender RFQ procurement notice buyer request quotation"),
         ("product_specific_buyers", "Iran naphtha sulfur petroleum solvent vacuum bottom isorecycle lubcut LPG propane butane fuel oil buyer importer distributor"),
+        ("additional_refinery_products", "Iran bitumen petroleum coke petcoke paraffin wax slack wax benzene toluene xylene BTX base oil refinery gas buyers manufacturers procurement"),
     ],
     "Iraq": [
         ("all_refinery_products", "Iraq refinery petroleum products naphtha fuel oil LPG gasoline kerosene sulfur solvents vacuum residue bitumen lubcut buyers procurement"),
         ("industrial_consumers", "Iraq petrochemical plants cement asphalt paint resin fertilizer lubricant power generation industrial feedstock buyers"),
         ("purchase_intent", "Iraq petroleum products purchase tender RFQ procurement notice buyer request quotation"),
         ("product_specific_buyers", "Iraq naphtha sulfur petroleum solvents vacuum bottoms LPG propane butane fuel oil importers distributors"),
+        ("additional_refinery_products", "Iraq bitumen petroleum coke petcoke paraffin wax slack wax benzene toluene xylene BTX base oil refinery gas buyers manufacturers procurement"),
     ],
     "Afghanistan": AFGHANISTAN_SOURCE_QUERIES,
     "Egypt": [
@@ -294,7 +296,7 @@ def main() -> int:
                 ):
                     diagnostics["noncommercial_or_cultural"] += 1
                     continue
-                fuel_signal = any(term in searchable for term in ("petroleum", "refinery", "naphtha", "fuel oil", "mazut", "lpg", "propane", "butane", "sulfur", "sulphur", "solvent", "vacuum", "isorecycle", "lubcut", "kerosene", "jet fuel", "gasoline", "diesel", "gasoil", "gas oil", "بنزین", "نفتا", "نفت کوره", "مازوت", "گاز مایع", "پروپان", "بوتان", "گوگرد", "حلال", "وکیوم", "آیزوریسایکل", "لوبکات", "نفت سفید", "سوخت جت", "گازوئیل", "فرآورده نفتی", "مشتقات نفتی", "النفطية", "المشتقات", "الغازوال", "النفثا", "المازوت", "الكبريت", "الأسفلت", "المذيبات", "البروبان", "البيوتان", "الكيروسين", "وقود الطائرات"))
+                fuel_signal = any(term in searchable for term in ("petroleum", "refinery", "naphtha", "fuel oil", "mazut", "lpg", "propane", "butane", "sulfur", "sulphur", "solvent", "vacuum", "isorecycle", "lubcut", "kerosene", "jet fuel", "gasoline", "diesel", "gasoil", "gas oil", "بنزین", "نفتا", "نفت کوره", "مازوت", "گاز مایع", "پروپان", "بوتان", "گوگرد", "حلال", "وکیوم", "آیزوریسایکل", "لوبکات", "نفت سفید", "سوخت جت", "گازوئیل", "فرآورده نفتی", "مشتقات نفتی", "النفطية", "المشتقات", "الغازوال", "النفثا", "المازوت", "الكبريت", "الأسفلت", "المذيبات", "البروبان", "البيوتان", "الكيروسين", "وقود الطائرات", "bitumen", "asphalt bitumen", "petroleum coke", "petcoke", "paraffin wax", "petroleum wax", "slack wax", "benzene", "toluene", "xylene", "btx", "aromatic hydrocarbons", "base oil", "group i base oil", "group ii base oil", "refinery gas", "refinery off-gas", "قیر", "کک نفتی", "پارافین", "بنزن", "تولوئن", "زایلین", "روغن پایه", "گاز پالایشگاهی", "البيتومين", "فحم الكوك البترولي", "العطريات"))
                 # Do not treat the generic word "company" as buyer relevance. Require
                 # an industrial, manufacturing, importing, distribution, or purchasing signal.
                 buyer_signal = any(term in searchable for term in ("importer", "importers", "import", "distribut", "procurement", "purchase", "buyer", "industrial", "manufacturer", "manufacturing", "factory", "factories", "plant", "terminal", "tender", "rfq", "consumer", "مستورد", "واردکننده", "تولیدکننده", "کارخانه", "مصرف کننده", "خریدار", "خرید", "مصنع", "شركة صناعية", "مناقصة", "مشتري", "مستهلك", "موزع", "توريد", "شراء"))
