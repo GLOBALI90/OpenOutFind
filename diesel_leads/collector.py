@@ -39,12 +39,12 @@ FUEL_PRODUCT_TERMS = {
     "lpg_propane_butane": ("lpg", "liquefied petroleum gas", "propane", "butane", "گاز مایع", "پروپان", "بوتان"),
     "fuel_oil": ("fuel oil", "heavy fuel oil", "HFO", "mazut", "نفت کوره", "مازوت"),
     "naphtha": ("light naphtha", "heavy naphtha", "naphtha", "نفتا"),
-    "petroleum_solvents": ("petroleum solvent", "hydrocarbon solvent", "industrial solvent", "حلال نفتی", "حلال هیدروکربنی"),
+    "petroleum_solvents": ("petroleum solvent", "hydrocarbon solvent", "industrial solvent", "solvent 402", "solvent 406", "solvent 410", "402 solvent", "406 solvent", "410 solvent", "حلال نفتی", "حلال هیدروکربنی", "حلال 402", "حلال 406", "حلال 410"),
     "sulfur": ("granular sulfur", "granular sulphur", "sulfur", "sulphur", "گوگرد"),
-    "vacuum_bottoms": ("vacuum bottom", "vacuum bottoms", "vacuum residue", "VB", "bitumen feedstock", "وکیوم باتوم"),
-    "lubcut_base_oil_feed": ("lubcut", "lub cut", "base oil feedstock", "lubricant base oil refinery", "برش روغنی"),
+    "vacuum_bottoms": ("vacuum bottom", "vacuum bottoms", "vacuum residue", "VB", "bitumen feedstock", "وکیوم باتوم", "وکیوم رزید"),
+    "lubcut_base_oil_feed": ("lubcut", "lub cut", "base oil feedstock", "lubricant base oil refinery", "برش روغنی", "لوبکات", "روغن خام سبک", "روغن خام سنگین"),
     "kerosene_aviation": ("kerosene", "jet fuel", "aviation turbine fuel", "ATK", "JP4", "نفت سفید", "سوخت هواپیما"),
-    "refinery_recycle_cuts": ("isorecycle", "iso recycle", "refinery recycle stream", "petroleum cut", "برش نفتی"),
+    "refinery_recycle_cuts": ("isorecycle", "iso recycle", "isofeed", "iso feed", "refinery recycle stream", "petroleum cut", "برش نفتی", "آیزوریسایکل", "آیزوفید"),
     "liquid_nitrogen_co2": ("liquid nitrogen", "industrial carbon dioxide", "CO2 for dry ice", "نیتروژن مایع", "دی اکسید کربن صنعتی"),
 }
 EXISTING_COMPANY_DOMAINS: set[str] = set()
@@ -53,9 +53,9 @@ OSM_SEED_DOMAINS: set[str] = set()
 CHECKED_DOMAINS_FILE = Path('.cache/diesel_checked_domains_v2.txt')
 
 BUYER_SECTOR_TERMS = {
-    "fuel_importer_distributor": ("fuel importer", "diesel importer", "gasoil importer", "petroleum products importer", "oil marketing company", "fuel distributor", "petroleum distributor", "bulk fuel buyer", "fuel procurement", "مستورد سوخت", "واردکننده فرآورده نفتی", "توزیع فرآورده نفتی"),
-    "industrial_fuel_consumers": ("industrial fuel procurement", "diesel consumption", "fuel purchasing", "power plant fuel", "cement plant fuel", "fleet fuel buyer", "مصرف کننده صنعتی سوخت", "خرید گازوئیل صنعتی"),
-    "petrochemical_downstream": ("petrochemical feedstock", "naphtha cracker", "hydrocarbon processing", "downstream refinery", "petroleum feedstock buyer", "پتروشیمی", "فرآوری هیدروکربن"),
+    "fuel_importer_distributor": ("fuel importer", "diesel importer", "gasoil importer", "petroleum products importer", "refined products importer", "oil marketing company", "fuel distributor", "petroleum distributor", "bulk fuel buyer", "fuel procurement", "مستورد سوخت", "واردکننده فرآورده نفتی", "توزیع فرآورده نفتی", "واردکننده مشتقات نفتی", "خریدار فرآورده نفتی"),
+    "industrial_fuel_consumers": ("industrial fuel procurement", "diesel consumption", "fuel purchasing", "power plant fuel", "cement plant fuel", "fleet fuel buyer", "industrial petroleum products", "industrial feedstock buyer", "مصرف کننده صنعتی سوخت", "خرید گازوئیل صنعتی", "مصرف کننده فرآورده نفتی", "خرید مواد اولیه نفتی", "تامین خوراک صنعتی"),
+    "petrochemical_downstream": ("petrochemical feedstock", "naphtha cracker", "hydrocarbon processing", "downstream refinery", "petroleum feedstock buyer", "petrochemical plant", "پتروشیمی", "فرآوری هیدروکربن", "خوراک پتروشیمی", "واحد الفین"),
     "bitumen_asphalt": ("bitumen producer", "asphalt plant", "bitumen feedstock", "قیرسازی", "کارخانه قیر"),
     "sulfur_chemical_fertilizer": ("sulfuric acid plant", "sulphuric acid manufacturer", "fertilizer manufacturer", "sulfur procurement", "کارخانه اسید سولفوریک", "تولید کود شیمیایی"),
     "solvent_paint_resin": ("solvent manufacturer", "paint manufacturer", "resin producer", "adhesive manufacturer", "industrial coatings", "تولید رنگ", "رزین", "چسب صنعتی"),
