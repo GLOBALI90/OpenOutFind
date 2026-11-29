@@ -158,7 +158,20 @@ jobs:
           GOOGLE_SHEETS_API_URL: ${{ secrets.GOOGLE_SHEETS_API_URL }}
           GOOGLE_SHEETS_API_TOKEN: ${{ secrets.GOOGLE_SHEETS_API_TOKEN }}
         run: |
-          python diesel_leads/collector.py --seeds diesel_seeds.txt --market "$MARKET" --max-pages "${{ inputs.max_pages_per_company || '3' }}" --max-domains 250 --max-seconds 3000 --target-new "$TARGET_NEW" --output diesel_leads.jsonl
+          set -euo pipefail
+          if [[ "$MARKET" == "Iran + Iraq" ]]; then
+            PER_MARKET_TARGET=$(((TARGET_NEW + 1) / 2))
+            python diesel_leads/collector.py --seeds iran_seeds.txt --market Iran --max-pages "${{ inputs.max_pages_per_company || '3' }}" --max-domains 250 --max-seconds 3000 --target-new "$PER_MARKET_TARGET" --output iran_leads.jsonl
+            python diesel_leads/collector.py --seeds iraq_seeds.txt --market Iraq --max-pages "${{ inputs.max_pages_per_company || '3' }}" --max-domains 250 --max-seconds 3000 --target-new "$PER_MARKET_TARGET" --output iraq_leads.jsonl
+            : > diesel_leads.jsonl
+            cat iran_leads.jsonl iraq_leads.jsonl >> diesel_leads.jsonl
+            if [[ -s manual_seeds.txt ]]; then
+              python diesel_leads/collector.py --seeds manual_seeds.txt --market "Iran + Iraq" --max-pages "${{ inputs.max_pages_per_company || '3' }}" --max-domains 250 --max-seconds 3000 --target-new "$TARGET_NEW" --output manual_leads.jsonl
+              cat manual_leads.jsonl >> diesel_leads.jsonl
+            fi
+          else
+            python diesel_leads/collector.py --seeds diesel_seeds.txt --market "$MARKET" --max-pages "${{ inputs.max_pages_per_company || '3' }}" --max-domains 250 --max-seconds 3000 --target-new "$TARGET_NEW" --output diesel_leads.jsonl
+          fi
 
       - name: Save new leads and refresh existing companies in Google Sheets
         env:
@@ -191,6 +204,11 @@ jobs:
             osm_iran_evidence.csv
             osm_iraq_evidence.csv
             diesel_seeds.txt
+            iran_seeds.txt
+            iraq_seeds.txt
+            iran_leads.jsonl
+            iraq_leads.jsonl
+            manual_leads.jsonl
             diesel_leads.jsonl
           if-no-files-found: ignore
           retention-days: 14
