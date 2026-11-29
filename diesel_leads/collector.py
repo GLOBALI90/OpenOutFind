@@ -35,19 +35,19 @@ DIESEL_TERMS = (
     "وقود الديزل", "شراء الديزل", "مولدات الديزل", "زيت الغاز",
 )
 FUEL_PRODUCT_TERMS = {
-    "diesel_gasoil": ("diesel", "gasoil", "gas oil", "diesel fuel", "EN590", "Euro 4 diesel", "Euro 5 diesel", "گازوئیل", "نفت گاز", "سوخت دیزل"),
-    "gasoline": ("gasoline", "petrol", "motor spirit", "بنزین"),
-    "lpg_propane_butane": ("lpg", "liquefied petroleum gas", "propane", "butane", "گاز مایع", "پروپان", "بوتان"),
-    "fuel_oil": ("fuel oil", "heavy fuel oil", "HFO", "mazut", "نفت کوره", "مازوت"),
-    "naphtha": ("light naphtha", "heavy naphtha", "naphtha", "نفتا"),
-    "petroleum_solvents": ("petroleum solvent", "hydrocarbon solvent", "industrial solvent", "solvent 402", "solvent 406", "solvent 410", "402 solvent", "406 solvent", "410 solvent", "حلال نفتی", "حلال هیدروکربنی", "حلال 402", "حلال 406", "حلال 410"),
-    "sulfur": ("granular sulfur", "granular sulphur", "sulfur", "sulphur", "گوگرد"),
-    "vacuum_bottoms": ("vacuum bottom", "vacuum bottoms", "vacuum residue", "VB", "bitumen feedstock", "وکیوم باتوم", "وکیوم رزید"),
-    "petroleum_malch": ("petroleum mulch", "malch", "oil mulch", "مالچ نفتی", "مالچ"),
-    "refinery_oil_cuts": ("light raw oil", "heavy raw oil", "refinery oil cut", "oil distillate cut", "روغن خام سبک", "روغن خام سنگین", "برش روغنی سبک", "برش روغنی سنگین"),
-    "lubcut_base_oil_feed": ("lubcut", "lub cut", "base oil feedstock", "lubricant base oil refinery", "برش روغنی", "لوبکات", "روغن خام سبک", "روغن خام سنگین"),
-    "kerosene_aviation": ("kerosene", "jet fuel", "aviation turbine fuel", "ATK", "JP4", "نفت سفید", "سوخت هواپیما"),
-    "refinery_recycle_cuts": ("isorecycle", "iso recycle", "isofeed", "iso feed", "refinery recycle stream", "petroleum cut", "برش نفتی", "آیزوریسایکل", "آیزوفید"),
+    "diesel_gasoil": ("diesel", "gasoil", "gas oil", "diesel fuel", "EN590", "Euro 4 diesel", "Euro 5 diesel", "گازوئیل", "نفت گاز", "سوخت دیزل", "الديزل", "زيت الغاز", "وقود الديزل", "كازويل"),
+    "gasoline": ("gasoline", "petrol", "motor spirit", "بنزین", "البنزين"),
+    "lpg_propane_butane": ("lpg", "liquefied petroleum gas", "propane", "butane", "گاز مایع", "پروپان", "بوتان", "غاز البترول المسال", "غاز مسال", "البروبان", "البيوتان"),
+    "fuel_oil": ("fuel oil", "heavy fuel oil", "HFO", "mazut", "نفت کوره", "مازوت", "زيت الوقود", "الفيول", "المازوت"),
+    "naphtha": ("light naphtha", "heavy naphtha", "naphtha", "نفتا", "النفثا", "النافتا"),
+    "petroleum_solvents": ("petroleum solvent", "hydrocarbon solvent", "industrial solvent", "solvent 402", "solvent 406", "solvent 410", "402 solvent", "406 solvent", "410 solvent", "حلال نفتی", "حلال هیدروکربنی", "حلال 402", "حلال 406", "حلال 410", "المذيبات النفطية", "المذيبات الهيدروكربونية"),
+    "sulfur": ("granular sulfur", "granular sulphur", "sulfur", "sulphur", "گوگرد", "الكبريت"),
+    "vacuum_bottoms": ("vacuum bottom", "vacuum bottoms", "vacuum residue", "VB", "bitumen feedstock", "وکیوم باتوم", "وکیوم رزید", "المتبقي الفراغي", "متبقي التقطير الفراغي"),
+    "petroleum_malch": ("petroleum mulch", "malch", "oil mulch", "مالچ نفتی", "مالچ", "المالش النفطي"),
+    "refinery_oil_cuts": ("light raw oil", "heavy raw oil", "refinery oil cut", "oil distillate cut", "روغن خام سبک", "روغن خام سنگین", "برش روغنی سبک", "برش روغنی سنگین", "المقطرات النفطية", "المشتقات النفطية"),
+    "lubcut_base_oil_feed": ("lubcut", "lub cut", "base oil feedstock", "lubricant base oil refinery", "برش روغنی", "لوبکات", "روغن خام سبک", "روغن خام سنگین", "زيوت الأساس", "زيوت التشحيم"),
+    "kerosene_aviation": ("kerosene", "jet fuel", "aviation turbine fuel", "ATK", "JP4", "نفت سفید", "سوخت هواپیما", "الكيروسين", "وقود الطائرات"),
+    "refinery_recycle_cuts": ("isorecycle", "iso recycle", "isofeed", "iso feed", "refinery recycle stream", "petroleum cut", "برش نفتی", "آیزوریسایکل", "آیزوفید", "لقيم التكرير", "مقاطع هيدروكربونية"),
 }
 EXISTING_COMPANY_DOMAINS: set[str] = set()
 SUCCESSFULLY_FETCHED_DOMAINS: set[str] = set()
@@ -55,16 +55,16 @@ OSM_SEED_DOMAINS: set[str] = set()
 CHECKED_DOMAINS_FILE = Path('.cache/diesel_checked_domains_v3.tsv')
 
 BUYER_SECTOR_TERMS = {
-    "fuel_importer_distributor": ("fuel importer", "diesel importer", "gasoil importer", "petroleum products importer", "refined products importer", "oil marketing company", "fuel distributor", "petroleum distributor", "bulk fuel buyer", "fuel procurement", "مستورد سوخت", "واردکننده فرآورده نفتی", "توزیع فرآورده نفتی", "واردکننده مشتقات نفتی", "خریدار فرآورده نفتی"),
-    "industrial_fuel_consumers": ("industrial fuel procurement", "diesel consumption", "fuel purchasing", "power plant fuel", "cement plant fuel", "fleet fuel buyer", "industrial petroleum products", "industrial feedstock buyer", "مصرف کننده صنعتی سوخت", "خرید گازوئیل صنعتی", "مصرف کننده فرآورده نفتی", "خرید مواد اولیه نفتی", "تامین خوراک صنعتی"),
-    "petrochemical_downstream": ("petrochemical feedstock", "naphtha cracker", "hydrocarbon processing", "downstream refinery", "petroleum feedstock buyer", "petrochemical plant", "پتروشیمی", "فرآوری هیدروکربن", "خوراک پتروشیمی", "واحد الفین"),
-    "bitumen_asphalt": ("bitumen producer", "asphalt plant", "bitumen feedstock", "قیرسازی", "کارخانه قیر"),
-    "sulfur_chemical_fertilizer": ("sulfuric acid plant", "sulphuric acid manufacturer", "fertilizer manufacturer", "sulfur procurement", "کارخانه اسید سولفوریک", "تولید کود شیمیایی"),
-    "solvent_paint_resin": ("solvent manufacturer", "paint manufacturer", "resin producer", "adhesive manufacturer", "industrial coatings", "تولید رنگ", "رزین", "چسب صنعتی"),
-    "lubricant_base_oil": ("base oil refinery", "lubricant manufacturer", "lubricating oil producer", "base oil feedstock", "تولید روغن پایه", "روغن روانکار"),
-    "lpg_bulk_distribution": ("LPG distributor", "propane importer", "butane importer", "bulk LPG terminal", "گاز مایع عمده"),
-    "aviation_fuel_qualified": ("aviation fuel supplier", "airport fuel procurement", "jet fuel importer", "سوخت‌رسانی فرودگاهی"),
-    "procurement_evidence": ("request for quotation", "RFQ", "purchase tender", "procurement notice", "supplier registration", "import tender", "درخواست خرید", "مناقصه خرید"),
+    "fuel_importer_distributor": ("fuel importer", "diesel importer", "gasoil importer", "petroleum products importer", "refined products importer", "oil marketing company", "fuel distributor", "petroleum distributor", "bulk fuel buyer", "fuel procurement", "مستورد سوخت", "واردکننده فرآورده نفتی", "توزیع فرآورده نفتی", "واردکننده مشتقات نفتی", "خریدار فرآورده نفتی", "مستوردو الوقود", "موزعو المنتجات النفطية", "مشتري الوقود بالجملة"),
+    "industrial_fuel_consumers": ("industrial fuel procurement", "diesel consumption", "fuel purchasing", "power plant fuel", "cement plant fuel", "fleet fuel buyer", "industrial petroleum products", "industrial feedstock buyer", "مصرف کننده صنعتی سوخت", "خرید گازوئیل صنعتی", "مصرف کننده فرآورده نفتی", "خرید مواد اولیه نفتی", "تامین خوراک صنعتی", "استهلاك صناعي", "شراء الوقود الصناعي", "محطات توليد الكهرباء", "مصانع الاسمنت"),
+    "petrochemical_downstream": ("petrochemical feedstock", "naphtha cracker", "hydrocarbon processing", "downstream refinery", "petroleum feedstock buyer", "petrochemical plant", "پتروشیمی", "فرآوری هیدروکربن", "خوراک پتروشیمی", "واحد الفین", "صناعة البتروكيماويات", "مصنع بتروكيماويات", "مواد أولية بتروكيماوية"),
+    "bitumen_asphalt": ("bitumen producer", "asphalt plant", "bitumen feedstock", "قیرسازی", "کارخانه قیر", "مصنع الأسفلت", "إنتاج البيتومين", "مصنع القار"),
+    "sulfur_chemical_fertilizer": ("sulfuric acid plant", "sulphuric acid manufacturer", "fertilizer manufacturer", "sulfur procurement", "کارخانه اسید سولفوریک", "تولید کود شیمیایی", "مصنع حمض الكبريتيك", "مصنع الأسمدة"),
+    "solvent_paint_resin": ("solvent manufacturer", "paint manufacturer", "resin producer", "adhesive manufacturer", "industrial coatings", "تولید رنگ", "رزین", "چسب صنعتی", "مصنع الدهانات", "منتج الراتنجات", "صناعة المواد اللاصقة"),
+    "lubricant_base_oil": ("base oil refinery", "lubricant manufacturer", "lubricating oil producer", "base oil feedstock", "تولید روغن پایه", "روغن روانکار", "مصنع زيوت التشحيم", "منتج زيوت الأساس"),
+    "lpg_bulk_distribution": ("LPG distributor", "propane importer", "butane importer", "bulk LPG terminal", "گاز مایع عمده", "موزع الغاز المسال", "مستورد البروبان", "مستورد البيوتان"),
+    "aviation_fuel_qualified": ("aviation fuel supplier", "airport fuel procurement", "jet fuel importer", "سوخت‌رسانی فرودگاهی", "توريد وقود الطائرات", "مشتريات وقود الطيران"),
+    "procurement_evidence": ("request for quotation", "RFQ", "purchase tender", "procurement notice", "supplier registration", "import tender", "درخواست خرید", "مناقصه خرید", "طلب شراء", "مناقصة توريد", "طلب عرض أسعار"),
 }
 CONTACT_PATH_HINTS = ("contact", "about", "company", "location", "procurement", "fuel", "fleet", "operations", "services", "projects", "facilities", "energy", "business")
 
