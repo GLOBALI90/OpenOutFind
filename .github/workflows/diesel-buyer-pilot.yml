@@ -83,7 +83,7 @@ jobs:
           fi
 
       - name: Validate collector scripts
-        run: python -m py_compile scripts/discover_diesel_buyer_sites.py scripts/discover_osm_industrial_sites.py diesel_leads/collector.py scripts/export_diesel_buyers_to_sheets.py scripts/notify_buyer_leads_telegram.py
+        run: python -m py_compile scripts/discover_diesel_buyer_sites.py scripts/discover_osm_industrial_sites.py scripts/merge_osm_company_seeds.py diesel_leads/collector.py scripts/export_diesel_buyers_to_sheets.py scripts/notify_buyer_leads_telegram.py
 
       - name: Restore previously checked domains
         uses: actions/cache@v4
@@ -125,44 +125,8 @@ jobs:
               # Add a second, independent source: free Geofabrik/OpenStreetMap industrial sites.
               python -m pip install --disable-pip-version-check osmium
               python scripts/discover_osm_industrial_sites.py --market Iran --output osm_iran_seeds.txt --cache-file .cache/osm_iran_seeds.txt --max-age-days 7
-              python - <<'PY'
-              from pathlib import Path
-              from urllib.parse import urlparse
-              urls = [line.strip() for line in Path("osm_iran_seeds.txt").read_text(encoding="utf-8").splitlines()
-                      if line.strip().startswith(("http://", "https://"))]
-              Path(".cache/osm_iran_domains.txt").write_text(
-                  "\n".join(sorted({(urlparse(url).hostname or "").lower().removeprefix("www.") for url in urls if urlparse(url).hostname})) + "\n",
-                  encoding="utf-8",
-              )
-              with Path("iran_seeds.txt").open("a", encoding="utf-8") as out:
-                  out.write("".join(url + "\n" for url in urls))
-              PY
               python scripts/discover_osm_industrial_sites.py --market Iraq --output osm_iraq_seeds.txt --cache-file .cache/osm_iraq_seeds.txt --max-age-days 7
-              python - <<'PY'
-              from pathlib import Path
-              from urllib.parse import urlparse
-              urls = [line.strip() for line in Path("osm_iraq_seeds.txt").read_text(encoding="utf-8").splitlines()
-                      if line.strip().startswith(("http://", "https://"))]
-              Path(".cache/osm_iraq_domains.txt").write_text(
-                  "\n".join(sorted({(urlparse(url).hostname or "").lower().removeprefix("www.") for url in urls if urlparse(url).hostname})) + "\n",
-                  encoding="utf-8",
-              )
-              with Path("iraq_seeds.txt").open("a", encoding="utf-8") as out:
-                  out.write("".join(url + "\n" for url in urls))
-              PY
-              cat .cache/osm_iran_domains.txt .cache/osm_iraq_domains.txt > .cache/osm_seed_domains.txt
-              python - <<'PY'
-              import csv
-              from pathlib import Path
-              from urllib.parse import urlparse
-              with Path("osm_buyer_evidence.csv").open("w", newline="", encoding="utf-8") as f:
-                  writer = csv.writer(f)
-                  writer.writerow(["domain", "source"])
-                  for name in ("osm_iran_seeds.txt", "osm_iraq_seeds.txt"):
-                      for line in Path(name).read_text(encoding="utf-8").splitlines():
-                          if line.startswith(("http://", "https://")):
-                              writer.writerow([(urlparse(line).hostname or "").lower().removeprefix("www."), "OpenStreetMap contributors / Geofabrik ODbL"])
-              PY
+              python scripts/merge_osm_company_seeds.py
               cat iran_seeds.txt iraq_seeds.txt > discovered_seeds.txt
               ;;
             "Global")
