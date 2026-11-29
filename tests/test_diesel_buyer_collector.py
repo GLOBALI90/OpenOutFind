@@ -6,6 +6,18 @@ from diesel_leads.collector import (
 )
 
 
+
+def test_discovery_keeps_curated_query_hits_for_full_site_validation():
+    from scripts.discover_diesel_buyer_sites import _should_queue_for_full_site_verification
+
+    # RSS cards often omit the product name even when the curated query is specific.
+    assert _should_queue_for_full_site_verification("purchase_intent", False, False)
+    assert _should_queue_for_full_site_verification("industrial_consumers", True, False)
+    # General web results still need an explicit buyer signal to avoid broad noise.
+    assert _should_queue_for_full_site_verification("general_public_web", False, True)
+    assert not _should_queue_for_full_site_verification("general_public_web", False, False)
+    assert not _should_queue_for_full_site_verification("general_public_web", True, False)
+
 def test_phone_normalisation_rejects_long_ids_and_dates():
     assert _normalise_phone("+27 82 123 4567") == "+27821234567"
     assert _normalise_phone("20261106") == ""
