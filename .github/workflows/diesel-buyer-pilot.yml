@@ -115,8 +115,8 @@ jobs:
               python scripts/discover_diesel_buyer_sites.py --market "$MARKET" --limit 200 --output discovered_seeds.txt
               ;;
           esac
-          printf 'product_family,source_platform,title,url,snippet\\n' > social_buyer_evidence.csv
-          printf 'domain,source\\n' > osm_buyer_evidence.csv
+          printf 'product_family,source_platform,title,url,snippet\n' > social_buyer_evidence.csv
+          printf 'domain,source\n' > osm_buyer_evidence.csv
           python - <<'PY'
           from pathlib import Path
           from urllib.parse import urlsplit, urldefrag
@@ -139,7 +139,7 @@ jobs:
                   seen_urls.add(key)
                   seen_domains.add(domain)
                   ordered.append(url)
-          Path("diesel_seeds.txt").write_text("\\n".join(ordered) + ("\\n" if ordered else ""), encoding="utf-8")
+          Path("diesel_seeds.txt").write_text("\n".join(ordered) + ("\n" if ordered else ""), encoding="utf-8")
           print(f"SEED_LIST_READY unique_company_domains={len(ordered)}")
           PY
           echo "DISCOVERED_SEED_URLS=$(grep -Ec '^https?://' diesel_seeds.txt || true)"
