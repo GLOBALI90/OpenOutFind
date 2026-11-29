@@ -10,16 +10,17 @@ from diesel_leads.collector import (
 def test_discovery_curated_queries_are_not_a_filter_bypass():
     from scripts.discover_diesel_buyer_sites import _should_queue_for_full_site_verification
 
-    # Sparse snippets can pass when there is at least one meaningful clue.
+    # Snippets may be incomplete: a product clue plus buyer OR company evidence
+    # is enough to send the site to the strict full-site qualification stage.
     assert _should_queue_for_full_site_verification("purchase_intent", True, True, True)
     assert _should_queue_for_full_site_verification("industrial_consumers", True, True)
-    assert _should_queue_for_full_site_verification("general_public_web", True, True)
-    # Query context, company words, buyer-only, and product-only hits are insufficient.
+    assert _should_queue_for_full_site_verification("general_public_web", True, False, True)
+    # Buyer-only, product-only without a company clue, and company-only are rejected.
     assert not _should_queue_for_full_site_verification("purchase_intent", False, False, True)
     assert not _should_queue_for_full_site_verification("purchase_intent", False, True, True)
     assert not _should_queue_for_full_site_verification("industrial_consumers", True, False)
     assert not _should_queue_for_full_site_verification("general_public_web", False, True)
-    assert not _should_queue_for_full_site_verification("general_public_web", False, False)
+    assert not _should_queue_for_full_site_verification("general_public_web", False, False, True)
 
 
 def test_discovery_excludes_publishers_reference_and_public_sector_domains():
@@ -137,9 +138,9 @@ def test_osm_discovery_includes_afghanistan_region():
     from scripts import discover_osm_industrial_sites as osm_discovery
 
     assert osm_discovery.REGIONS == {
-        "Iran": ["asia/iran"],
-        "Iraq": ["asia/iraq"],
-        "Afghanistan": ["asia/afghanistan"],
+        "Iran": ["iran"],
+        "Iraq": ["iraq"],
+        "Afghanistan": ["afghanistan"],
         "Egypt": ["egypt"],
         "Morocco": ["morocco"],
     }
