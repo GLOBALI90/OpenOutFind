@@ -219,3 +219,38 @@ def test_telegram_report_deduplicates_records_and_persists_sent_state(tmp_path, 
     key = notifier._record_key(records[0])
     notifier._save_sent({key})
     assert notifier._load_sent() == {key}
+
+
+
+def test_osm_seed_merge_keeps_market_caches_separate_and_deduplicates(tmp_path, monkeypatch):
+    import csv
+    from scripts import merge_osm_company_seeds as merger
+
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "osm_iran_seeds.txt").write_text(
+        "# OSM attribution\\nhttps://iran-industrial.example\\nhttps://www.iran-industrial.example\\n",
+        encoding="utf-8",
+    )
+    (tmp_path / "osm_iraq_seeds.txt").write_text(
+        "# OSM attribution\\nhttps://iraq-industrial.example\\n",
+        encoding="utf-8",
+    )
+    (tmp_path / "iran_seeds.txt").write_text("https://existing-iran.example\\n", encoding="utf-8")
+    (tmp_path / "iraq_seeds.txt").write_text("", encoding="utf-8")
+
+    assert merger.main() == 0
+
+    iran_cache = (tmp_path / ".cache/osm_iran_domains.txt").read_text(encoding="utf-8").splitlines()
+    iraq_cache = (tmp_path / ".cache/osm_iraq_domains.txt").read_text(encoding="utf-8").splitlines()
+    assert iran_cache == ["iran-industrial.example"]
+    assert iraq_cache == ["iraq-industrial.example"]
+    assert (tmp_path / "iran_seeds.txt").read_text(encoding="utf-8").splitlines() == [
+        "https://existing-iran.example",
+        "https://iran-industrial.example",
+    ]
+    with (tmp_path / "osm_buyer_evidence.csv").open(encoding="utf-8") as source:
+        rows = list(csv.DictReader(source))
+    assert {(row["domain"], row["source"]) for row in rows} == {
+        ("iran-industrial.example", "OpenStreetMap/Geofabrik ODbL (Iran)"),
+        ("iraq-industrial.example", "OpenStreetMap/Geofabrik ODbL (Iraq)"),
+    }
