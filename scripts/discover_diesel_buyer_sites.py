@@ -32,6 +32,8 @@ BLOCKED_HOSTS = {
     "yelp.com", "www.yelp.com", "yellowpages.com", "www.yellowpages.com",
     "tripadvisor.com", "www.tripadvisor.com", "amazon.com", "www.amazon.com",
     "ebay.com", "www.ebay.com", "etsy.com", "www.etsy.com",
+    "museums.com", "museum.com", "eventbrite.com", "ticketmaster.com",
+    "booking.com", "trip.com", "expedia.com", "airbnb.com",
 }
 
 EGYPT_QUERIES = [
@@ -255,7 +257,7 @@ def main() -> int:
     fresh: list[str] = []
     seen: set[str] = set()
     failures = 0
-    diagnostics = {"results": 0, "no_relevance_signal": 0, "product_only": 0,
+    diagnostics = {"results": 0, "noncommercial_or_cultural": 0, "no_relevance_signal": 0, "product_only": 0,
                    "buyer_only": 0, "invalid_url": 0, "blocked_host": 0,
                    "already_known": 0, "duplicate_in_batch": 0, "accepted": 0}
     for index, (source_name, query) in enumerate(query_items, 1):
@@ -266,6 +268,32 @@ def main() -> int:
                 diagnostics["results"] += 1
                 url = result["url"]
                 searchable = result["title"] + " " + result["description"]
+                # Exclude cultural, religious, education, tourism, entertainment and
+                # community destinations before they enter the commercial crawl queue.
+                host_for_filter = (urlparse(url).hostname or "").lower()
+                noncommercial_markers = (
+                    "museum", "theatre", "theater", "gallery", "heritage", "tourism",
+                    "tourist", "hotel", "resort", "school", "university", "college",
+                    "academy", "church", "mosque", "temple", "festival", "sportsclub",
+                    "footballclub", "charity", "nonprofit", "non-profit", "library",
+                    "newspaper", "radio", "television", "cinema", "wedding", "artscenter",
+                    "culturalcenter",
+                )
+                noncommercial_phrases = (
+                    "museum", "art gallery", "cultural center", "cultural centre",
+                    "tourism board", "tourist attraction", "travel guide",
+                    "religious institution", "place of worship", "sports club",
+                    "football club", "music festival", "film festival", "wedding venue",
+                    "community arts", "theatre company", "theater company",
+                )
+                host_labels = re.split(r"[^a-z0-9]+", host_for_filter)
+                if (
+                    any(marker in host_labels or marker in host_for_filter for marker in noncommercial_markers)
+                    or host_for_filter.endswith((".edu", ".edu.ir", ".ac.ir", ".school", ".museum"))
+                    or any(phrase in searchable for phrase in noncommercial_phrases)
+                ):
+                    diagnostics["noncommercial_or_cultural"] += 1
+                    continue
                 fuel_signal = any(term in searchable for term in ("petroleum", "refinery", "naphtha", "fuel oil", "mazut", "lpg", "propane", "butane", "sulfur", "sulphur", "solvent", "vacuum", "isorecycle", "lubcut", "kerosene", "jet fuel", "gasoline", "diesel", "gasoil", "gas oil", "بنزین", "نفتا", "نفت کوره", "مازوت", "گاز مایع", "پروپان", "بوتان", "گوگرد", "حلال", "وکیوم", "آیزوریسایکل", "لوبکات", "نفت سفید", "سوخت جت", "گازوئیل", "فرآورده نفتی", "مشتقات نفتی", "النفطية", "المشتقات", "الغازوال", "النفثا", "المازوت", "الكبريت", "الأسفلت", "المذيبات", "البروبان", "البيوتان", "الكيروسين", "وقود الطائرات"))
                 # Do not treat the generic word "company" as buyer relevance. Require
                 # an industrial, manufacturing, importing, distribution, or purchasing signal.
