@@ -76,7 +76,7 @@ def test_outreach_rejects_old_sector_only_and_non_buyer_rows():
 def test_discovery_includes_afghanistan_multi_fuel_market():
     from scripts import discover_diesel_buyer_sites as discovery
 
-    assert set(discovery.SOURCE_QUERIES) == {"Afghanistan", "Egypt", "Morocco"}
+    assert set(discovery.SOURCE_QUERIES) == {"Iran", "Iraq", "Afghanistan", "Egypt", "Morocco"}
     assert len(discovery.AFGHANISTAN_QUERIES) >= 12
     assert any("افغانستان" in query for query in discovery.AFGHANISTAN_QUERIES)
     assert any("natural gas" in query.lower() and "lpg" in query.lower() for query in discovery.AFGHANISTAN_QUERIES)
