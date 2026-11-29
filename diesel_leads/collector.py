@@ -47,7 +47,6 @@ FUEL_PRODUCT_TERMS = {
     "lubcut_base_oil_feed": ("lubcut", "lub cut", "base oil feedstock", "lubricant base oil refinery", "برش روغنی", "لوبکات", "روغن خام سبک", "روغن خام سنگین"),
     "kerosene_aviation": ("kerosene", "jet fuel", "aviation turbine fuel", "ATK", "JP4", "نفت سفید", "سوخت هواپیما"),
     "refinery_recycle_cuts": ("isorecycle", "iso recycle", "isofeed", "iso feed", "refinery recycle stream", "petroleum cut", "برش نفتی", "آیزوریسایکل", "آیزوفید"),
-    "liquid_nitrogen_co2": ("liquid nitrogen", "industrial carbon dioxide", "CO2 for dry ice", "نیتروژن مایع", "دی اکسید کربن صنعتی"),
 }
 EXISTING_COMPANY_DOMAINS: set[str] = set()
 SUCCESSFULLY_FETCHED_DOMAINS: set[str] = set()
@@ -64,7 +63,6 @@ BUYER_SECTOR_TERMS = {
     "lubricant_base_oil": ("base oil refinery", "lubricant manufacturer", "lubricating oil producer", "base oil feedstock", "تولید روغن پایه", "روغن روانکار"),
     "lpg_bulk_distribution": ("LPG distributor", "propane importer", "butane importer", "bulk LPG terminal", "گاز مایع عمده"),
     "aviation_fuel_qualified": ("aviation fuel supplier", "airport fuel procurement", "jet fuel importer", "سوخت‌رسانی فرودگاهی"),
-    "industrial_gas_dry_ice": ("industrial gas supplier", "liquid nitrogen user", "dry ice manufacturer", "گازهای صنعتی", "تولید یخ خشک"),
     "procurement_evidence": ("request for quotation", "RFQ", "purchase tender", "procurement notice", "supplier registration", "import tender", "درخواست خرید", "مناقصه خرید"),
 }
 CONTACT_PATH_HINTS = ("contact", "about", "company", "location", "procurement", "fuel", "fleet", "operations", "services", "projects", "facilities", "energy", "business")
