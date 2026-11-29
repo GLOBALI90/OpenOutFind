@@ -55,6 +55,9 @@ jobs:
         with:
           python-version: "3.12"
 
+      - name: Prepare cache directory
+        run: mkdir -p .cache
+
       - name: Resolve run settings
         shell: bash
         env:
@@ -183,6 +186,7 @@ jobs:
           fi
 
       - name: Save new leads and refresh existing companies in Google Sheets
+        id: export
         env:
           GOOGLE_SHEETS_API_URL: ${{ secrets.GOOGLE_SHEETS_API_URL }}
           GOOGLE_SHEETS_API_TOKEN: ${{ secrets.GOOGLE_SHEETS_API_TOKEN }}
@@ -191,7 +195,7 @@ jobs:
           python scripts/export_diesel_buyers_to_sheets.py diesel_leads.jsonl
 
       - name: Send buyer report to Telegram (optional secrets)
-        if: always() && steps.collect.outcome == 'success'
+        if: always() && steps.collect.outcome == 'success' && steps.export.outcome == 'success'
         continue-on-error: true
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
