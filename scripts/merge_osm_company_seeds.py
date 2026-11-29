@@ -1,4 +1,4 @@
-""""Merge free OpenStreetMap/Geofabrik company website seeds into market seed files."""
+"""Merge free OpenStreetMap/Geofabrik company website seeds into market seed files."""
 from __future__ import annotations
 
 import csv
@@ -47,7 +47,7 @@ def main() -> int:
                 if host:
                     market_domains.add(host)
                 if host and host not in existing_hosts:
-                    output.write(url + "\\n")
+                    output.write(url + "\n")
                     existing_hosts.add(host)
         evidence.extend(
             (host, f"OpenStreetMap/Geofabrik ODbL ({market})")
@@ -55,7 +55,7 @@ def main() -> int:
         )
         market_counts[market] = len(market_domains)
         Path(f".cache/osm_{market.lower()}_domains.txt").write_text(
-            "\\n".join(sorted(market_domains)) + ("\\n" if market_domains else ""),
+            "\n".join(sorted(market_domains)) + ("\n" if market_domains else ""),
             encoding="utf-8",
         )
 
