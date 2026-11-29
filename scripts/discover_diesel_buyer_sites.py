@@ -204,12 +204,13 @@ def _is_excluded_discovery_result(url: str, title: str = "", description: str = 
 
 def _should_queue_for_full_site_verification(source_name: str, fuel_signal: bool, buyer_signal: bool,
                                              company_signal: bool = False) -> bool:
-    """Queue only results showing BOTH a refinery-product and a buyer/consumer signal.
+    """Queue plausible company sites for full-site verification.
 
-    Search-query context and generic company words are not evidence that a result is
-    a relevant commercial prospect. The full-site crawler remains the second gate.
+    Search snippets are incomplete: require a refinery-product clue plus either a
+    buyer/industrial clue or a recognizable company/industrial clue. The crawler
+    remains the strict qualification gate and must confirm product plus buyer sector.
     """
-    return bool(fuel_signal and buyer_signal)
+    return bool(fuel_signal and (buyer_signal or company_signal))
 
 def _read_tab(endpoint: str, token: str, tab: str) -> list[dict]:
     payload = json.dumps({"action": "read", "tab": tab, "token": token}).encode()
