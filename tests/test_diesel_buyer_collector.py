@@ -11,13 +11,15 @@ def test_discovery_curated_queries_are_not_a_filter_bypass():
     from scripts.discover_diesel_buyer_sites import _should_queue_for_full_site_verification
 
     # Sparse snippets can pass when there is at least one meaningful clue.
-    assert _should_queue_for_full_site_verification("purchase_intent", False, False, True)
-    assert _should_queue_for_full_site_verification("industrial_consumers", True, False)
-    assert _should_queue_for_full_site_verification("general_public_web", False, True)
-    # No-signal curated/general results and product-only general results are rejected.
-    assert not _should_queue_for_full_site_verification("purchase_intent", False, False)
+    assert _should_queue_for_full_site_verification("purchase_intent", True, True, True)
+    assert _should_queue_for_full_site_verification("industrial_consumers", True, True)
+    assert _should_queue_for_full_site_verification("general_public_web", True, True)
+    # Query context, company words, buyer-only, and product-only hits are insufficient.
+    assert not _should_queue_for_full_site_verification("purchase_intent", False, False, True)
+    assert not _should_queue_for_full_site_verification("purchase_intent", False, True, True)
+    assert not _should_queue_for_full_site_verification("industrial_consumers", True, False)
+    assert not _should_queue_for_full_site_verification("general_public_web", False, True)
     assert not _should_queue_for_full_site_verification("general_public_web", False, False)
-    assert not _should_queue_for_full_site_verification("general_public_web", True, False)
 
 
 def test_discovery_excludes_publishers_reference_and_public_sector_domains():
