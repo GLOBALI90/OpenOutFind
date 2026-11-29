@@ -177,6 +177,10 @@ def domain_key(value: str) -> str:
     parsed = urlparse(value if "://" in value else "//" + value)
     return (parsed.hostname or "").lower().removeprefix("www.")
 
+def _should_queue_for_full_site_verification(source_name: str, fuel_signal: bool, buyer_signal: bool) -> bool:
+    """Keep curated buyer-query hits for full-site validation despite sparse RSS snippets."""
+    return bool(buyer_signal or (fuel_signal and buyer_signal) or source_name != "general_public_web")
+
 def _read_tab(endpoint: str, token: str, tab: str) -> list[dict]:
     payload = json.dumps({"action": "read", "tab": tab, "token": token}).encode()
     request = urllib.request.Request(
@@ -307,16 +311,16 @@ def main() -> int:
                 # require at least an explicit buyer/consumer signal; product-only results
                 # are often suppliers or unrelated product pages, not confirmed buyers.
                 curated_query = source_name != "general_public_web"
-                if fuel_signal and not buyer_signal and not curated_query:
-                    diagnostics["product_only"] += 1
+                if not _should_queue_for_full_site_verification(source_name, fuel_signal, buyer_signal):
+                    if fuel_signal and not buyer_signal:
+                        diagnostics["product_only"] += 1
+                    else:
+                        diagnostics["no_relevance_signal"] += 1
                     continue
                 if buyer_signal and not fuel_signal:
                     diagnostics["buyer_only"] += 1
                 elif not fuel_signal and not buyer_signal and curated_query:
                     diagnostics["curated_query_candidate"] = diagnostics.get("curated_query_candidate", 0) + 1
-                elif not fuel_signal and not buyer_signal:
-                    diagnostics["no_relevance_signal"] += 1
-                    continue
                 parsed = urlparse(url)
                 host = (parsed.hostname or "").lower()
                 domain = domain_key(url)
