@@ -471,7 +471,7 @@ def main() -> int:
     recent_checked: dict[str, str] = {}
     if CHECKED_DOMAINS_FILE.exists():
         for line in CHECKED_DOMAINS_FILE.read_text(encoding="utf-8").splitlines():
-            parts = line.split("\\t", 1)
+            parts = line.split("\t", 1)
             if len(parts) != 2:
                 continue
             domain, checked_at = parts
@@ -488,7 +488,7 @@ def main() -> int:
         recent_checked[domain.lower().removeprefix("www.")] = checked_at
     CHECKED_DOMAINS_FILE.parent.mkdir(parents=True, exist_ok=True)
     CHECKED_DOMAINS_FILE.write_text(
-        "".join(f"{domain}\\t{stamp}\\n" for domain, stamp in sorted(recent_checked.items())),
+        "".join(f"{domain}\t{stamp}\n" for domain, stamp in sorted(recent_checked.items())),
         encoding="utf-8",
     )
     print(f"CHECKED_DOMAIN_CACHE_SAVED total_recent_7d={len(recent_checked)} newly_fetched={len(SUCCESSFULLY_FETCHED_DOMAINS)}")
