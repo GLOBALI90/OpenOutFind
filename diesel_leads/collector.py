@@ -48,6 +48,12 @@ FUEL_PRODUCT_TERMS = {
     "lubcut_base_oil_feed": ("lubcut", "lub cut", "base oil feedstock", "lubricant base oil refinery", "برش روغنی", "لوبکات", "روغن خام سبک", "روغن خام سنگین", "زيوت الأساس", "زيوت التشحيم"),
     "kerosene_aviation": ("kerosene", "jet fuel", "aviation turbine fuel", "ATK", "JP4", "نفت سفید", "سوخت هواپیما", "الكيروسين", "وقود الطائرات"),
     "refinery_recycle_cuts": ("isorecycle", "iso recycle", "isofeed", "iso feed", "refinery recycle stream", "petroleum cut", "برش نفتی", "آیزوریسایکل", "آیزوفید", "لقيم التكرير", "مقاطع هيدروكربونية"),
+    "bitumen": ("bitumen", "asphalt bitumen", "قیر", "البيتومين", "القار"),
+    "petroleum_coke": ("petroleum coke", "petcoke", "calcined petroleum coke", "کک نفتی", "کک کلسینه", "فحم الكوك البترولي"),
+    "petroleum_wax_paraffin": ("paraffin wax", "petroleum wax", "slack wax", "موم پارافین", "پارافین", "شمع النفط"),
+    "aromatics_btx": ("benzene", "toluene", "xylene", "BTX", "aromatic hydrocarbons", "بنزن", "تولوئن", "زایلین", "العطريات", "البنزين العطري"),
+    "base_oils": ("base oil", "group I base oil", "group II base oil", "روغن پایه", "زيوت الأساس"),
+    "refinery_gases": ("refinery gas", "refinery off-gas", "fuel gas", "گاز پالایشگاهی", "گاز سوخت", "غاز المصفاة"),
 }
 EXISTING_COMPANY_DOMAINS: set[str] = set()
 SUCCESSFULLY_FETCHED_DOMAINS: set[str] = set()
@@ -73,6 +79,8 @@ BUYER_SECTOR_TERMS = {
     "commercial_transport_fleets": ("commercial truck fleet fuel", "logistics fleet fuel procurement", "transport company fuel buyer", "fleet refuelling", "شرکت حمل و نقل ناوگان", "خرید سوخت ناوگان", "أسطول النقل", "شراء وقود الشاحنات"),
     "industrial_boilers_generators": ("industrial boiler fuel", "generator fuel procurement", "captive power generator", "industrial heating fuel", "مصرف سوخت دیگ بخار", "خرید سوخت ژنراتور صنعتی", "غلايات صناعية", "مولدات صناعية"),
     "chemical_processing": ("chemical processing plant", "chemical manufacturer feedstock", "industrial chemical production", "کارخانه مواد شیمیایی", "تولید مواد شیمیایی", "مصنع كيماويات", "الصناعات الكيميائية"),
+    "petroleum_coke_consumers": ("petroleum coke buyer", "petcoke consumer", "carbon electrode manufacturer", "graphite electrode plant", "کک نفتی", "مصرف کننده کک نفتی", "مصنع أقطاب الكربون"),
+    "paraffin_wax_consumers": ("paraffin wax buyer", "candle manufacturer", "wax paper manufacturer", "rubber wax manufacturer", "تولیدکننده شمع", "مصرف کننده پارافین", "مصنع الشموع"),
     "procurement_evidence": ("request for quotation", "RFQ", "purchase tender", "procurement notice", "supplier registration", "import tender", "درخواست خرید", "مناقصه خرید", "طلب شراء", "مناقصة توريد", "طلب عرض أسعار"),
 }
 CONTACT_PATH_HINTS = ("contact", "about", "company", "location", "procurement", "fuel", "fleet", "operations", "services", "projects", "facilities", "energy", "business")
@@ -360,7 +368,7 @@ def collect_company(seed_url: str, market: str, max_pages: int = 5) -> dict | No
         time.sleep(0.25)
 
     combined = " ".join(all_text).lower()
-    page_titles = " ".join([company_name, " ".join(all_text[:1])])
+    page_titles = company_name
     if _is_noncommercial_or_cultural_site(host, page_titles):
         print(f"REJECT_NONCOMMERCIAL_OR_CULTURAL domain={host}")
         return None
