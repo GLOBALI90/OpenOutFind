@@ -24,16 +24,18 @@ STATE_FILE = Path(".cache/diesel_checked_domains_v3.tsv")
 
 USER_AGENT = "RozhanDieselBuyerResearch/1.0 (+public B2B company research)"
 BLOCKED_HOSTS = {
-    "bing.com", "www.bing.com", "microsoft.com", "www.microsoft.com",
-    "linkedin.com", "www.linkedin.com", "facebook.com", "www.facebook.com",
-    "instagram.com", "x.com", "twitter.com", "youtube.com", "www.youtube.com",
-    "wikipedia.org", "www.wikipedia.org", "google.com", "www.google.com",
-    "maps.google.com", "meinestadt.de", "www.meinestadt.de",
-    "yelp.com", "www.yelp.com", "yellowpages.com", "www.yellowpages.com",
-    "tripadvisor.com", "www.tripadvisor.com", "amazon.com", "www.amazon.com",
-    "ebay.com", "www.ebay.com", "etsy.com", "www.etsy.com",
-    "museums.com", "museum.com", "eventbrite.com", "ticketmaster.com",
-    "booking.com", "trip.com", "expedia.com", "airbnb.com",
+    "bing.com", "microsoft.com", "linkedin.com", "facebook.com", "instagram.com",
+    "x.com", "twitter.com", "youtube.com", "wikipedia.org", "google.com",
+    "meinestadt.de", "yelp.com", "yellowpages.com", "tripadvisor.com",
+    "amazon.com", "ebay.com", "etsy.com", "museums.com", "museum.com",
+    "eventbrite.com", "ticketmaster.com", "booking.com", "trip.com",
+    "expedia.com", "airbnb.com",
+    # News, media, reference and general-publication domains seen in discovery.
+    "reuters.com", "cnn.com", "aljazeera.com", "iranintl.com", "cbsnews.com",
+    "archive.org", "britannica.com", "countryreports.org", "apnews.com",
+    "bbc.com", "bbc.co.uk", "theguardian.com", "nytimes.com", "washingtonpost.com",
+    "foxnews.com", "nbcnews.com", "abcnews.go.com", "dw.com", "france24.com",
+    "voanews.com", "euronews.com", "newsweek.com", "time.com", "usatoday.com",
 }
 
 EGYPT_QUERIES = [
@@ -177,9 +179,35 @@ def domain_key(value: str) -> str:
     parsed = urlparse(value if "://" in value else "//" + value)
     return (parsed.hostname or "").lower().removeprefix("www.")
 
-def _should_queue_for_full_site_verification(source_name: str, fuel_signal: bool, buyer_signal: bool) -> bool:
-    """Keep curated buyer-query hits for full-site validation despite sparse RSS snippets."""
-    return bool(buyer_signal or (fuel_signal and buyer_signal) or source_name != "general_public_web")
+def _is_excluded_discovery_result(url: str, title: str = "", description: str = "") -> bool:
+    """Reject publishers, public-reference sites and non-company destinations before crawling."""
+    host = (urlparse(url).hostname or "").lower().removeprefix("www.")
+    if not host:
+        return True
+    if host in BLOCKED_HOSTS or any(host.endswith("." + blocked) for blocked in BLOCKED_HOSTS):
+        return True
+    if host.endswith((".gov", ".gov.ir", ".gov.iq", ".edu", ".edu.ir", ".ac.ir", ".news", ".museum")):
+        return True
+    labels = set(re.split(r"[^a-z0-9]+", host))
+    if labels.intersection({"news", "newspaper", "radio", "tv", "media", "magazine", "press", "broadcast"}):
+        return True
+    title_text = re.sub(r"\\s+", " ", title).lower()
+    editorial_patterns = (
+        "breaking news", "latest news", "news headlines", "live updates",
+        "opinion:", "editorial:", "fact check", "world news", "business news",
+        "politics news", "daily newspaper", "news and analysis",
+    )
+    return any(pattern in title_text for pattern in editorial_patterns)
+
+
+def _should_queue_for_full_site_verification(source_name: str, fuel_signal: bool, buyer_signal: bool,
+                                             company_signal: bool = False) -> bool:
+    """Queue only results with at least one useful relevance clue; curated queries are not a bypass."""
+    if buyer_signal:
+        return True
+    if source_name != "general_public_web":
+        return bool(fuel_signal or company_signal)
+    return bool(fuel_signal and buyer_signal)
 
 def _read_tab(endpoint: str, token: str, tab: str) -> list[dict]:
     payload = json.dumps({"action": "read", "tab": tab, "token": token}).encode()
@@ -274,44 +302,36 @@ def main() -> int:
                 diagnostics["results"] += 1
                 url = result["url"]
                 searchable = result["title"] + " " + result["description"]
-                # Exclude cultural, religious, education, tourism, entertainment and
-                # community destinations before they enter the commercial crawl queue.
-                host_for_filter = (urlparse(url).hostname or "").lower()
-                noncommercial_markers = (
-                    "museum", "theatre", "theater", "gallery", "heritage", "tourism",
-                    "tourist", "hotel", "resort", "school", "university", "college",
-                    "academy", "church", "mosque", "temple", "festival", "sportsclub",
-                    "footballclub", "charity", "nonprofit", "non-profit", "library",
-                    "newspaper", "radio", "television", "cinema", "wedding", "artscenter",
-                    "culturalcenter",
-                )
+                # Reject known publishers/reference sites and public-sector or education
+                # domains before any candidate can enter the commercial company crawl queue.
+                if _is_excluded_discovery_result(url, result["title"], result["description"]):
+                    diagnostics["blocked_host"] += 1
+                    continue
                 noncommercial_phrases = (
                     "museum", "art gallery", "cultural center", "cultural centre",
                     "tourism board", "tourist attraction", "travel guide",
                     "religious institution", "place of worship", "sports club",
                     "football club", "music festival", "film festival", "wedding venue",
-                    "community arts", "theatre company", "theater company",
+                    "community arts",
                 )
-                host_labels = re.split(r"[^a-z0-9]+", host_for_filter)
-                if (
-                    any(marker in host_labels or marker in host_for_filter for marker in noncommercial_markers)
-                    or host_for_filter.endswith((".edu", ".edu.ir", ".ac.ir", ".school", ".museum"))
-                    or any(phrase in searchable for phrase in noncommercial_phrases)
-                ):
+                if any(phrase in searchable for phrase in noncommercial_phrases):
                     diagnostics["noncommercial_or_cultural"] += 1
                     continue
                 fuel_signal = any(term in searchable for term in ("petroleum", "refinery", "naphtha", "fuel oil", "mazut", "lpg", "propane", "butane", "sulfur", "sulphur", "solvent", "vacuum", "isorecycle", "lubcut", "kerosene", "jet fuel", "gasoline", "diesel", "gasoil", "gas oil", "بنزین", "نفتا", "نفت کوره", "مازوت", "گاز مایع", "پروپان", "بوتان", "گوگرد", "حلال", "وکیوم", "آیزوریسایکل", "لوبکات", "نفت سفید", "سوخت جت", "گازوئیل", "فرآورده نفتی", "مشتقات نفتی", "النفطية", "المشتقات", "الغازوال", "النفثا", "المازوت", "الكبريت", "الأسفلت", "المذيبات", "البروبان", "البيوتان", "الكيروسين", "وقود الطائرات", "bitumen", "asphalt bitumen", "petroleum coke", "petcoke", "paraffin wax", "petroleum wax", "slack wax", "benzene", "toluene", "xylene", "btx", "aromatic hydrocarbons", "base oil", "group i base oil", "group ii base oil", "refinery gas", "refinery off-gas", "قیر", "کک نفتی", "پارافین", "بنزن", "تولوئن", "زایلین", "روغن پایه", "گاز پالایشگاهی", "البيتومين", "فحم الكوك البترولي", "العطريات"))
                 # Do not treat the generic word "company" as buyer relevance. Require
                 # an industrial, manufacturing, importing, distribution, or purchasing signal.
                 buyer_signal = any(term in searchable for term in ("importer", "importers", "import", "distribut", "procurement", "purchase", "buyer", "industrial", "manufacturer", "manufacturing", "factory", "factories", "plant", "terminal", "tender", "rfq", "consumer", "مستورد", "واردکننده", "تولیدکننده", "کارخانه", "مصرف کننده", "خریدار", "خرید", "مصنع", "شركة صناعية", "مناقصة", "مشتري", "مستهلك", "موزع", "توريد", "شراء"))
-                # Search-result snippets are incomplete: many genuine industrial buyers
-                # never mention the fuel/product on the search-result card. Curated queries
-                # are already product + buyer-category specific, so let those results reach
-                # the website crawler for full-page verification. For general web queries,
-                # require at least an explicit buyer/consumer signal; product-only results
-                # are often suppliers or unrelated product pages, not confirmed buyers.
+                # A curated query is a search hint, not permission to crawl every result.
+                # Require a product, buyer/sector, or recognisable company/industrial clue.
+                company_signal = any(term in searchable for term in (
+                    " ltd", " limited", " llc", " inc", " corporation", " group",
+                    "industries", "industrial", "trading", "petrochemical", "refinery",
+                    "oil company", "energy company", "fuel company", "terminal",
+                    "manufacturer", "importer", "distributor", "plant", "factory",
+                    "شرکت", "صنایع", "پالایشگاه", "پتروشیمی", "کارخانه",
+                ))
                 curated_query = source_name != "general_public_web"
-                if not _should_queue_for_full_site_verification(source_name, fuel_signal, buyer_signal):
+                if not _should_queue_for_full_site_verification(source_name, fuel_signal, buyer_signal, company_signal):
                     if fuel_signal and not buyer_signal:
                         diagnostics["product_only"] += 1
                     else:
@@ -327,9 +347,8 @@ def main() -> int:
                 if parsed.scheme not in {"http", "https"} or not domain:
                     diagnostics["invalid_url"] += 1
                     continue
-                # Official government procurement/refinery domains can be valid buyer signals.
-                # Exclude education and news domains, but do not blanket-block .gov/.gov.ir.
-                if host in BLOCKED_HOSTS or any(host.endswith("." + blocked) for blocked in BLOCKED_HOSTS) or host.endswith((".edu", ".edu.ir", ".news")):
+                # Defence in depth: the shared pre-crawl classifier should have rejected these.
+                if _is_excluded_discovery_result(url, result["title"], result["description"]):
                     diagnostics["blocked_host"] += 1
                     continue
                 if domain in existing:
