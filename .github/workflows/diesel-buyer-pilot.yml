@@ -82,6 +82,9 @@ jobs:
             exit 1
           fi
 
+      - name: Validate collector scripts
+        run: python -m py_compile scripts/discover_diesel_buyer_sites.py diesel_leads/collector.py scripts/export_diesel_buyers_to_sheets.py scripts/notify_buyer_leads_telegram.py
+
       - name: Restore previously checked domains
         uses: actions/cache@v4
         with:
