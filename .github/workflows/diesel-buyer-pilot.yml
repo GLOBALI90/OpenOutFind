@@ -123,7 +123,9 @@ jobs:
               python scripts/discover_diesel_buyer_sites.py --market Iran --limit 100 --output iran_seeds.txt
               python scripts/discover_diesel_buyer_sites.py --market Iraq --limit 100 --output iraq_seeds.txt
               # Add a second, independent source: free Geofabrik/OpenStreetMap industrial sites.
-              python -m pip install --disable-pip-version-check osmium
+              if ! python -m pip install --disable-pip-version-check osmium; then
+            echo "::warning::Optional osmium install failed; continuing with web discovery only."
+          fi
               python scripts/discover_osm_industrial_sites.py --market Iran --output osm_iran_seeds.txt --cache-file .cache/osm_iran_seeds.txt --max-age-days 7
               python scripts/discover_osm_industrial_sites.py --market Iraq --output osm_iraq_seeds.txt --cache-file .cache/osm_iraq_seeds.txt --max-age-days 7
               python scripts/merge_osm_company_seeds.py
