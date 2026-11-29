@@ -90,6 +90,14 @@ jobs:
           restore-keys: |
             diesel-checked-
 
+      - name: Restore Telegram notification deduplication state
+        uses: actions/cache@v4
+        with:
+          path: .cache/telegram_notified_leads.txt
+          key: telegram-notified-${{ github.run_id }}
+          restore-keys: |
+            telegram-notified-
+
       - name: Discover buyers in Iran and Iraq across refinery product families
         env:
           GOOGLE_SHEETS_API_URL: ${{ secrets.GOOGLE_SHEETS_API_URL }}
@@ -188,7 +196,10 @@ jobs:
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-        run: python scripts/notify_buyer_leads_telegram.py diesel_leads.jsonl
+          TELEGRAM_SENT_STATE: .cache/telegram_notified_leads.txt
+        run: |
+          mkdir -p .cache
+          python scripts/notify_buyer_leads_telegram.py diesel_leads.jsonl
 
       # This workflow is collection-only. It never sends email or WhatsApp.
 
