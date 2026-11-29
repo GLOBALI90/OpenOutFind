@@ -137,6 +137,8 @@ def test_osm_discovery_includes_afghanistan_region():
     from scripts import discover_osm_industrial_sites as osm_discovery
 
     assert osm_discovery.REGIONS == {
+        "Iran": ["asia/iran"],
+        "Iraq": ["asia/iraq"],
         "Afghanistan": ["asia/afghanistan"],
         "Egypt": ["egypt"],
         "Morocco": ["morocco"],
