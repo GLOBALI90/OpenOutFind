@@ -24,6 +24,7 @@ def read_urls(path: str) -> list[str]:
 
 
 def main() -> int:
+    Path(".cache").mkdir(parents=True, exist_ok=True)
     markets = {
         "Iran": ("osm_iran_seeds.txt", "iran_seeds.txt"),
         "Iraq": ("osm_iraq_seeds.txt", "iraq_seeds.txt"),
@@ -42,18 +43,17 @@ def main() -> int:
             for url in urls:
                 host = (urlparse(url).hostname or "").lower().removeprefix("www.")
                 if host and host not in existing_hosts:
-                    output.write(url + "\\n")
+                    output.write(url + "\n")
                     existing_hosts.add(host)
         evidence.extend(
             ((urlparse(url).hostname or "").lower().removeprefix("www."), f"OpenStreetMap/Geofabrik ODbL ({market})")
             for url in urls
         )
         Path(f".cache/osm_{market.lower()}_domains.txt").write_text(
-            "\\n".join(sorted({host for host, _ in evidence if host})) + ("\\n" if evidence else ""),
+            "\n".join(sorted({host for host, _ in evidence if host})) + ("\n" if evidence else ""),
             encoding="utf-8",
         )
 
-    Path(".cache").mkdir(parents=True, exist_ok=True)
     with Path("osm_buyer_evidence.csv").open("w", newline="", encoding="utf-8") as output:
         writer = csv.writer(output)
         writer.writerow(["domain", "source"])
