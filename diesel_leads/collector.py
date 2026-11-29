@@ -456,6 +456,19 @@ def main() -> int:
         if domains_started % 10 == 0:
             print(f"CRAWL_PROGRESS inspected={domains_started} candidates={len(rows)} elapsed_seconds={int(time.monotonic()-started)}")
     write_checkpoint()
+    # Persist only domains whose public pages were fetched successfully.
+    # GitHub Actions cache restores this file before the next scheduled run.
+    CHECKED_DOMAINS_FILE.parent.mkdir(parents=True, exist_ok=True)
+    prior_checked = set()
+    if CHECKED_DOMAINS_FILE.exists():
+        prior_checked = {
+            line.strip().lower().removeprefix("www.")
+            for line in CHECKED_DOMAINS_FILE.read_text(encoding="utf-8").splitlines()
+            if line.strip()
+        }
+    prior_checked.update(d.lower().removeprefix("www.") for d in SUCCESSFULLY_FETCHED_DOMAINS)
+    CHECKED_DOMAINS_FILE.write_text("\n".join(sorted(prior_checked)) + ("\n" if prior_checked else ""), encoding="utf-8")
+    print(f"CHECKED_DOMAIN_CACHE_SAVED total={len(prior_checked)} newly_fetched={len(SUCCESSFULLY_FETCHED_DOMAINS)}")
     all_emails = {v for row in rows.values() for v in row.get("commercial_emails", []) if v}
     all_phones = {v for row in rows.values() for v in row.get("business_phones", []) if v}
     all_whatsapp = {v for row in rows.values() for v in row.get("whatsapp_numbers", []) if v}
