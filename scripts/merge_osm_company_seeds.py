@@ -1,4 +1,4 @@
-"""Merge free OpenStreetMap/Geofabrik company website seeds into market seed files."""
+""""Merge free OpenStreetMap/Geofabrik company website seeds into market seed files."""
 from __future__ import annotations
 
 import csv
@@ -30,8 +30,10 @@ def main() -> int:
         "Iraq": ("osm_iraq_seeds.txt", "iraq_seeds.txt"),
     }
     evidence: list[tuple[str, str]] = []
+    market_counts: dict[str, int] = {}
     for market, (osm_file, seed_file) in markets.items():
         urls = read_urls(osm_file)
+        market_domains: set[str] = set()
         seed_path = Path(seed_file)
         existing = seed_path.read_text(encoding="utf-8").splitlines() if seed_path.exists() else []
         existing_hosts = {
@@ -42,15 +44,18 @@ def main() -> int:
         with seed_path.open("a", encoding="utf-8") as output:
             for url in urls:
                 host = (urlparse(url).hostname or "").lower().removeprefix("www.")
+                if host:
+                    market_domains.add(host)
                 if host and host not in existing_hosts:
-                    output.write(url + "\n")
+                    output.write(url + "\\n")
                     existing_hosts.add(host)
         evidence.extend(
-            ((urlparse(url).hostname or "").lower().removeprefix("www."), f"OpenStreetMap/Geofabrik ODbL ({market})")
-            for url in urls
+            (host, f"OpenStreetMap/Geofabrik ODbL ({market})")
+            for host in sorted(market_domains)
         )
+        market_counts[market] = len(market_domains)
         Path(f".cache/osm_{market.lower()}_domains.txt").write_text(
-            "\n".join(sorted({host for host, _ in evidence if host})) + ("\n" if evidence else ""),
+            "\\n".join(sorted(market_domains)) + ("\\n" if market_domains else ""),
             encoding="utf-8",
         )
 
@@ -58,7 +63,7 @@ def main() -> int:
         writer = csv.writer(output)
         writer.writerow(["domain", "source"])
         writer.writerows(evidence)
-    print(f"OSM_SEEDS_MERGED iran={sum(1 for _, src in evidence if '(Iran)' in src)} iraq={sum(1 for _, src in evidence if '(Iraq)' in src)}")
+    print(f"OSM_SEEDS_MERGED iran={market_counts['Iran']} iraq={market_counts['Iraq']}")
     return 0
 
 
