@@ -29,7 +29,7 @@ BLOCKED_HOSTS = {
     "meinestadt.de", "yelp.com", "yellowpages.com", "tripadvisor.com",
     "amazon.com", "ebay.com", "etsy.com", "museums.com", "museum.com",
     "eventbrite.com", "ticketmaster.com", "booking.com", "trip.com",
-    "expedia.com", "airbnb.com",
+    "expedia.com", "airbnb.com", "wnba.com", "nba.com", "nfl.com", "espn.com", "mlb.com", "nhl.com",
     # News, media, reference and general-publication domains seen in discovery.
     "reuters.com", "cnn.com", "aljazeera.com", "iranintl.com", "cbsnews.com",
     "archive.org", "britannica.com", "countryreports.org", "apnews.com",
@@ -189,24 +189,26 @@ def _is_excluded_discovery_result(url: str, title: str = "", description: str = 
     if host.endswith((".gov", ".gov.ir", ".gov.iq", ".edu", ".edu.ir", ".ac.ir", ".news", ".museum")):
         return True
     labels = set(re.split(r"[^a-z0-9]+", host))
-    if labels.intersection({"news", "newspaper", "radio", "tv", "media", "magazine", "press", "broadcast"}):
+    if labels.intersection({"news", "newspaper", "radio", "tv", "media", "magazine", "press", "broadcast", "sports", "sport", "stadium", "arena", "wnba", "nba", "nfl", "mlb", "nhl"}):
         return True
     title_text = re.sub(r"\\s+", " ", title).lower()
     editorial_patterns = (
         "breaking news", "latest news", "news headlines", "live updates",
         "opinion:", "editorial:", "fact check", "world news", "business news",
         "politics news", "daily newspaper", "news and analysis",
+        "premium seating", "all-inclusive hospitality", "sports club", "stadium seating",
+        "match tickets", "team roster", "basketball", "football club",
     )
     return any(pattern in title_text for pattern in editorial_patterns)
 
 
 def _should_queue_for_full_site_verification(source_name: str, fuel_signal: bool, buyer_signal: bool,
                                              company_signal: bool = False) -> bool:
-    """Queue only results with at least one useful relevance clue; curated queries are not a bypass."""
-    if buyer_signal:
-        return True
-    if source_name != "general_public_web":
-        return bool(fuel_signal or company_signal)
+    """Queue only results showing BOTH a refinery-product and a buyer/consumer signal.
+
+    Search-query context and generic company words are not evidence that a result is
+    a relevant commercial prospect. The full-site crawler remains the second gate.
+    """
     return bool(fuel_signal and buyer_signal)
 
 def _read_tab(endpoint: str, token: str, tab: str) -> list[dict]:
