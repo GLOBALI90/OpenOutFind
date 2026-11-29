@@ -169,7 +169,7 @@ def read_existing_domains() -> set[str]:
     print(f"DISCOVERY_DEDUPE_LOADED leads_and_cached_domains={len(domains)}")
     return domains
 
-def search_rss(query: str) -> list[str]:
+def search_rss(query: str) -> list[dict[str, str]]:
     url = "https://www.bing.com/search?" + urllib.parse.urlencode({
         "q": query, "format": "rss", "count": "30", "setlang": "en-us",
     })
@@ -182,8 +182,10 @@ def search_rss(query: str) -> list[str]:
     found = []
     for item in root.findall(".//item"):
         link = (item.findtext("link") or "").strip()
+        title = re.sub(r"\s+", " ", item.findtext("title") or "").strip().lower()
+        description = re.sub(r"\s+", " ", item.findtext("description") or "").strip().lower()
         if link.startswith(("http://", "https://")):
-            found.append(link)
+            found.append({"url": link, "title": title, "description": description})
     return found
 
 def main() -> int:
@@ -205,7 +207,13 @@ def main() -> int:
         try:
             urls = search_rss(query)
             added = 0
-            for url in urls:
+            for result in urls:
+                url = result["url"]
+                searchable = result["title"] + " " + result["description"]
+                fuel_signal = any(term in searchable for term in ("diesel", "gasoil", "gas oil", "fuel", "petroleum", "en590", "گازوئیل", "سوخت", "الديزل", "الكازويل", "carburant"))
+                buyer_signal = any(term in searchable for term in ("company", "companies", "import", "distribut", "procurement", "purchase", "buyer", "industrial", "plant", "terminal", "مستورد", "شرکت", "خرید", "مصنع", "شركة", "مناقصة"))
+                if not (fuel_signal and buyer_signal):
+                    continue
                 parsed = urlparse(url)
                 host = (parsed.hostname or "").lower()
                 domain = domain_key(url)
