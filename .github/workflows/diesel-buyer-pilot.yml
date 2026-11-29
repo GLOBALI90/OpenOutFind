@@ -82,23 +82,46 @@ jobs:
             exit 1
           fi
 
-      - name: Discover public company websites
+      - name: Restore previously checked domains
+        uses: actions/cache@v4
+        with:
+          path: .cache/diesel_checked_domains_v2.txt
+          key: diesel-checked-${{ github.run_id }}
+          restore-keys: |
+            diesel-checked-
+
+      - name: Discover relevant diesel buyer websites
+        env:
+          GOOGLE_SHEETS_API_URL: ${{ secrets.GOOGLE_SHEETS_API_URL }}
+          GOOGLE_SHEETS_API_TOKEN: ${{ secrets.GOOGLE_SHEETS_API_TOKEN }}
+        shell: bash
         run: |
           set -euo pipefail
-          python scripts/discover_tehran_refinery_buyers.py --limit 300 --output discovered_seeds.txt --social-output social_buyer_evidence.csv
-          if [[ "$MARKET" == "Iran + Iraq" ]]; then
-            python scripts/discover_osm_refinery_buyers.py --market Iran --limit 500 --output osm_iran_seeds.txt --evidence osm_iran_evidence.csv
-            python scripts/discover_osm_refinery_buyers.py --market Iraq --limit 500 --output osm_iraq_seeds.txt --evidence osm_iraq_evidence.csv
-            cat osm_iran_seeds.txt osm_iraq_seeds.txt > osm_seeds.txt
-            { head -n 1 osm_iran_evidence.csv; tail -n +2 osm_iran_evidence.csv; tail -n +2 osm_iraq_evidence.csv; } > osm_buyer_evidence.csv
-          else
-            python scripts/discover_osm_refinery_buyers.py --market "$MARKET" --limit 500 --output osm_seeds.txt --evidence osm_buyer_evidence.csv
-          fi
+          mkdir -p .cache
+          : > discovered_seeds.txt
+          case "$MARKET" in
+            "Iran + Iraq")
+              python scripts/discover_diesel_buyer_sites.py --market Iran --limit 100 --output iran_seeds.txt
+              python scripts/discover_diesel_buyer_sites.py --market Iraq --limit 100 --output iraq_seeds.txt
+              cat iran_seeds.txt iraq_seeds.txt > discovered_seeds.txt
+              ;;
+            "Global")
+              for country in Iran Iraq Afghanistan Egypt Morocco; do
+                python scripts/discover_diesel_buyer_sites.py --market "$country" --limit 60 --output "${country,,}_seeds.txt"
+                cat "${country,,}_seeds.txt" >> discovered_seeds.txt
+              done
+              ;;
+            *)
+              python scripts/discover_diesel_buyer_sites.py --market "$MARKET" --limit 200 --output discovered_seeds.txt
+              ;;
+          esac
+          printf 'product_family,source_platform,title,url,snippet\\n' > social_buyer_evidence.csv
+          printf 'domain,source\\n' > osm_buyer_evidence.csv
           python - <<'PY'
           from pathlib import Path
           from urllib.parse import urlsplit, urldefrag
           ordered, seen_urls, seen_domains = [], set(), set()
-          for name in ("manual_seeds.txt", "discovered_seeds.txt", "osm_seeds.txt"):
+          for name in ("manual_seeds.txt", "discovered_seeds.txt"):
               path = Path(name)
               if not path.exists():
                   continue
@@ -116,7 +139,7 @@ jobs:
                   seen_urls.add(key)
                   seen_domains.add(domain)
                   ordered.append(url)
-          Path("diesel_seeds.txt").write_text("\n".join(ordered) + ("\n" if ordered else ""), encoding="utf-8")
+          Path("diesel_seeds.txt").write_text("\\n".join(ordered) + ("\\n" if ordered else ""), encoding="utf-8")
           print(f"SEED_LIST_READY unique_company_domains={len(ordered)}")
           PY
           echo "DISCOVERED_SEED_URLS=$(grep -Ec '^https?://' diesel_seeds.txt || true)"
