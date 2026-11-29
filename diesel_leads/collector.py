@@ -34,7 +34,7 @@ DIESEL_TERMS = (
     "وقود الديزل", "شراء الديزل", "مولدات الديزل", "زيت الغاز",
 )
 FUEL_PRODUCT_TERMS = {
-    "diesel_gasoil": ("diesel", "gasoil", "gas oil", "diesel fuel", "EN590", "Euro 4 diesel", "Euro 5 diesel", "گازوئیل", "سوخت دیزل"),
+    "diesel_gasoil": ("diesel", "gasoil", "gas oil", "diesel fuel", "EN590", "Euro 4 diesel", "Euro 5 diesel", "گازوئیل", "نفت گاز", "سوخت دیزل"),
     "gasoline": ("gasoline", "petrol", "motor spirit", "بنزین"),
     "lpg_propane_butane": ("lpg", "liquefied petroleum gas", "propane", "butane", "گاز مایع", "پروپان", "بوتان"),
     "fuel_oil": ("fuel oil", "heavy fuel oil", "HFO", "mazut", "نفت کوره", "مازوت"),
@@ -42,6 +42,8 @@ FUEL_PRODUCT_TERMS = {
     "petroleum_solvents": ("petroleum solvent", "hydrocarbon solvent", "industrial solvent", "solvent 402", "solvent 406", "solvent 410", "402 solvent", "406 solvent", "410 solvent", "حلال نفتی", "حلال هیدروکربنی", "حلال 402", "حلال 406", "حلال 410"),
     "sulfur": ("granular sulfur", "granular sulphur", "sulfur", "sulphur", "گوگرد"),
     "vacuum_bottoms": ("vacuum bottom", "vacuum bottoms", "vacuum residue", "VB", "bitumen feedstock", "وکیوم باتوم", "وکیوم رزید"),
+    "petroleum_malch": ("petroleum mulch", "malch", "oil mulch", "مالچ نفتی", "مالچ"),
+    "refinery_oil_cuts": ("light raw oil", "heavy raw oil", "refinery oil cut", "oil distillate cut", "روغن خام سبک", "روغن خام سنگین", "برش روغنی سبک", "برش روغنی سنگین"),
     "lubcut_base_oil_feed": ("lubcut", "lub cut", "base oil feedstock", "lubricant base oil refinery", "برش روغنی", "لوبکات", "روغن خام سبک", "روغن خام سنگین"),
     "kerosene_aviation": ("kerosene", "jet fuel", "aviation turbine fuel", "ATK", "JP4", "نفت سفید", "سوخت هواپیما"),
     "refinery_recycle_cuts": ("isorecycle", "iso recycle", "isofeed", "iso feed", "refinery recycle stream", "petroleum cut", "برش نفتی", "آیزوریسایکل", "آیزوفید"),
