@@ -21,7 +21,7 @@ from collections import deque
 from html.parser import HTMLParser
 from pathlib import Path
 
-USER_AGENT = "RozhanDieselBuyerResearch/0.1 (+public-company-research; contact: admin@example.invalid)"
+USER_AGENT = "RojanGlobalRefineryProductsResearch/1.0 (+public-company-research)"
 EMAIL_RE = re.compile(r"(?i)\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b")
 PHONE_RE = re.compile(r"(?<!\w)\+?\d(?:[\d\s().-]{5,22}\d)(?!\w)")
 DIESEL_TERMS = (
@@ -324,7 +324,7 @@ def collect_company(seed_url: str, market: str, max_pages: int = 5) -> dict | No
         for sector, terms in BUYER_SECTOR_TERMS.items()
     }
     qualified_sectors = {key: values for key, values in qualified_sectors.items() if values}
-    if "diesel_gasoil" not in product_evidence or not _is_qualified_buyer(product_hits, qualified_sectors):
+    if not product_evidence or not _is_qualified_buyer(product_hits, qualified_sectors):
         print(
             f"REJECT_NOT_QUALIFIED_BUYER domain={host} pages_fetched={len(source_urls)} "
             f"fuel_product_hits={len(product_hits)} buyer_sector_hits={len(qualified_sectors)}"
@@ -371,6 +371,7 @@ def collect_company(seed_url: str, market: str, max_pages: int = 5) -> dict | No
         "city": "",
         "buyer_type": ("fuel_importer_distributor_evidence" if "fuel_importer_distributor" in sector_hits else "direct_fuel_consumer_evidence"),
         "diesel_evidence_terms": product_evidence.get("diesel_gasoil", []),
+        "refinery_product_evidence": product_evidence,
         "sector_evidence": sector_hits,
         "commercial_emails": emails,
         "business_phones": phones,
@@ -383,7 +384,7 @@ def collect_company(seed_url: str, market: str, max_pages: int = 5) -> dict | No
         "contact_validation": "format_only_not_mailbox_verified" if emails else "not_found",
         "qualification_score": score,
         "source_urls": sorted(set(source_urls)),
-        "evidence_note": "At least one diesel/gasoil product term and a relevant consumer/importer sector phrase were found on the public company website. This is a prospect signal, not confirmation of an active purchase, order volume, or the company’s physical country; verify during qualification.",
+        "evidence_note": "At least one Iranian refinery petroleum product family and a relevant buyer, consumer, importer, distributor, or downstream-industry phrase were found on the public company website. This is a prospect signal, not proof of an active purchase, order volume, supply eligibility, or the company’s physical country; verify during qualification.",
         "collected_at_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
     }
 
