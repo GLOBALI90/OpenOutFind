@@ -101,6 +101,14 @@ jobs:
           restore-keys: |
             telegram-notified-
 
+      - name: Restore free OSM company-site discovery cache
+        uses: actions/cache@v4
+        with:
+          path: .cache/osm_*.txt
+          key: osm-company-seeds-v1-${{ github.run_id }}
+          restore-keys: |
+            osm-company-seeds-v1-
+
       - name: Discover buyers in Iran and Iraq across refinery product families
         env:
           GOOGLE_SHEETS_API_URL: ${{ secrets.GOOGLE_SHEETS_API_URL }}
@@ -114,6 +122,47 @@ jobs:
             "Iran + Iraq")
               python scripts/discover_diesel_buyer_sites.py --market Iran --limit 100 --output iran_seeds.txt
               python scripts/discover_diesel_buyer_sites.py --market Iraq --limit 100 --output iraq_seeds.txt
+              # Add a second, independent source: free Geofabrik/OpenStreetMap industrial sites.
+              python -m pip install --disable-pip-version-check osmium
+              python scripts/discover_osm_industrial_sites.py --market Iran --output osm_iran_seeds.txt --cache-file .cache/osm_iran_seeds.txt --max-age-days 7
+              python - <<'PY'
+              from pathlib import Path
+              from urllib.parse import urlparse
+              urls = [line.strip() for line in Path("osm_iran_seeds.txt").read_text(encoding="utf-8").splitlines()
+                      if line.strip().startswith(("http://", "https://"))]
+              Path(".cache/osm_iran_domains.txt").write_text(
+                  "\\n".join(sorted({(urlparse(url).hostname or "").lower().removeprefix("www.") for url in urls if urlparse(url).hostname})) + "\\n",
+                  encoding="utf-8",
+              )
+              with Path("iran_seeds.txt").open("a", encoding="utf-8") as out:
+                  out.write("".join(url + "\\n" for url in urls))
+              PY
+              python scripts/discover_osm_industrial_sites.py --market Iraq --output osm_iraq_seeds.txt --cache-file .cache/osm_iraq_seeds.txt --max-age-days 7
+              python - <<'PY'
+              from pathlib import Path
+              from urllib.parse import urlparse
+              urls = [line.strip() for line in Path("osm_iraq_seeds.txt").read_text(encoding="utf-8").splitlines()
+                      if line.strip().startswith(("http://", "https://"))]
+              Path(".cache/osm_iraq_domains.txt").write_text(
+                  "\\n".join(sorted({(urlparse(url).hostname or "").lower().removeprefix("www.") for url in urls if urlparse(url).hostname})) + "\\n",
+                  encoding="utf-8",
+              )
+              with Path("iraq_seeds.txt").open("a", encoding="utf-8") as out:
+                  out.write("".join(url + "\\n" for url in urls))
+              PY
+              cat .cache/osm_iran_domains.txt .cache/osm_iraq_domains.txt > .cache/osm_seed_domains.txt
+              python - <<'PY'
+              import csv
+              from pathlib import Path
+              from urllib.parse import urlparse
+              with Path("osm_buyer_evidence.csv").open("w", newline="", encoding="utf-8") as f:
+                  writer = csv.writer(f)
+                  writer.writerow(["domain", "source"])
+                  for name in ("osm_iran_seeds.txt", "osm_iraq_seeds.txt"):
+                      for line in Path(name).read_text(encoding="utf-8").splitlines():
+                          if line.startswith(("http://", "https://")):
+                              writer.writerow([(urlparse(line).hostname or "").lower().removeprefix("www."), "OpenStreetMap contributors / Geofabrik ODbL"])
+              PY
               cat iran_seeds.txt iraq_seeds.txt > discovered_seeds.txt
               ;;
             "Global")
