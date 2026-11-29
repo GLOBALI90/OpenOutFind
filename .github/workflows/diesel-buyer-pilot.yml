@@ -12,9 +12,6 @@ on:
         type: choice
         options:
           - Iran + Iraq
-          - Iran
-          - Iraq
-          - Global
         default: Iran + Iraq
       target_new_leads:
         description: "Maximum new companies to add in this batch (repeat runs deduplicate)"
