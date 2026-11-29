@@ -235,14 +235,19 @@ def main() -> int:
                 searchable = result["title"] + " " + result["description"]
                 fuel_signal = any(term in searchable for term in ("petroleum", "refinery", "naphtha", "fuel oil", "mazut", "lpg", "propane", "butane", "sulfur", "sulphur", "solvent", "vacuum", "isorecycle", "lubcut", "kerosene", "jet fuel", "gasoline", "diesel", "gasoil", "gas oil", "بنزین", "نفتا", "نفت کوره", "مازوت", "گاز مایع", "پروپان", "بوتان", "گوگرد", "حلال", "وکیوم", "آیزوریسایکل", "لوبکات", "نفت سفید", "سوخت جت", "گازوئیل", "فرآورده نفتی", "مشتقات نفتی"))
                 buyer_signal = any(term in searchable for term in ("company", "companies", "import", "distribut", "procurement", "purchase", "buyer", "industrial", "plant", "terminal", "مستورد", "شرکت", "خرید", "مصنع", "شركة", "مناقصة"))
-                if not (fuel_signal and buyer_signal):
+                # Search queries are already product/buyer-targeted. RSS snippets often omit
+                # one side of the query, so requiring both terms here caused zero-seed runs.
+                # Keep a result when either product relevance or buyer intent is visible.
+                if not (fuel_signal or buyer_signal):
                     continue
                 parsed = urlparse(url)
                 host = (parsed.hostname or "").lower()
                 domain = domain_key(url)
                 if parsed.scheme not in {"http", "https"} or not domain:
                     continue
-                if host in BLOCKED_HOSTS or any(host.endswith("." + blocked) for blocked in BLOCKED_HOSTS) or host.endswith((".edu", ".edu.ir", ".gov", ".gov.ir", ".gov.iq", ".news")):
+                # Official government procurement/refinery domains can be valid buyer signals.
+                # Exclude education and news domains, but do not blanket-block .gov/.gov.ir.
+                if host in BLOCKED_HOSTS or any(host.endswith("." + blocked) for blocked in BLOCKED_HOSTS) or host.endswith((".edu", ".edu.ir", ".news")):
                     continue
                 if domain in existing or domain in seen:
                     continue
