@@ -12,6 +12,7 @@ import json
 import os
 import re
 import time
+from datetime import datetime, timedelta, timezone
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -19,7 +20,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 from urllib.parse import urlparse
 
-STATE_FILE = Path(".cache/diesel_checked_domains_v2.txt")
+STATE_FILE = Path(".cache/diesel_checked_domains_v3.tsv")
 
 USER_AGENT = "RozhanDieselBuyerResearch/1.0 (+public B2B company research)"
 BLOCKED_HOSTS = {
@@ -184,12 +185,25 @@ def read_existing_domains() -> set[str]:
             if domain:
                 domains.add(domain)
                 break
+    cached_recent = 0
+    cutoff = datetime.now(timezone.utc) - timedelta(days=7)
     if STATE_FILE.exists():
         for line in STATE_FILE.read_text(encoding="utf-8").splitlines():
-            domain = domain_key(line)
-            if domain:
-                domains.add(domain)
-    print(f"DISCOVERY_DEDUPE_LOADED leads_and_cached_domains={len(domains)}")
+            parts = line.split("\t", 1)
+            if len(parts) != 2:
+                continue
+            domain, checked_at = parts
+            try:
+                stamp = datetime.fromisoformat(checked_at.replace("Z", "+00:00"))
+            except ValueError:
+                continue
+            if stamp.tzinfo is None:
+                stamp = stamp.replace(tzinfo=timezone.utc)
+            key = domain_key(domain)
+            if key and stamp >= cutoff:
+                domains.add(key)
+                cached_recent += 1
+    print(f"DISCOVERY_DEDUPE_LOADED leads_and_recently_checked_7d={len(domains)} recent_cache={cached_recent}")
     return domains
 
 def search_rss(query: str) -> list[dict[str, str]]:
@@ -226,11 +240,15 @@ def main() -> int:
     fresh: list[str] = []
     seen: set[str] = set()
     failures = 0
+    diagnostics = {"results": 0, "no_relevance_signal": 0, "invalid_url": 0,
+                   "blocked_host": 0, "already_known": 0, "duplicate_in_batch": 0,
+                   "accepted": 0}
     for index, (source_name, query) in enumerate(query_items, 1):
         try:
             urls = search_rss(query)
             added = 0
             for result in urls:
+                diagnostics["results"] += 1
                 url = result["url"]
                 searchable = result["title"] + " " + result["description"]
                 fuel_signal = any(term in searchable for term in ("petroleum", "refinery", "naphtha", "fuel oil", "mazut", "lpg", "propane", "butane", "sulfur", "sulphur", "solvent", "vacuum", "isorecycle", "lubcut", "kerosene", "jet fuel", "gasoline", "diesel", "gasoil", "gas oil", "بنزین", "نفتا", "نفت کوره", "مازوت", "گاز مایع", "پروپان", "بوتان", "گوگرد", "حلال", "وکیوم", "آیزوریسایکل", "لوبکات", "نفت سفید", "سوخت جت", "گازوئیل", "فرآورده نفتی", "مشتقات نفتی"))
@@ -241,22 +259,30 @@ def main() -> int:
                 # one side of the query, so requiring both terms here caused zero-seed runs.
                 # Keep a result when either product relevance or buyer intent is visible.
                 if not (fuel_signal or buyer_signal):
+                    diagnostics["no_relevance_signal"] += 1
                     continue
                 parsed = urlparse(url)
                 host = (parsed.hostname or "").lower()
                 domain = domain_key(url)
                 if parsed.scheme not in {"http", "https"} or not domain:
+                    diagnostics["invalid_url"] += 1
                     continue
                 # Official government procurement/refinery domains can be valid buyer signals.
                 # Exclude education and news domains, but do not blanket-block .gov/.gov.ir.
                 if host in BLOCKED_HOSTS or any(host.endswith("." + blocked) for blocked in BLOCKED_HOSTS) or host.endswith((".edu", ".edu.ir", ".news")):
+                    diagnostics["blocked_host"] += 1
                     continue
-                if domain in existing or domain in seen:
+                if domain in existing:
+                    diagnostics["already_known"] += 1
+                    continue
+                if domain in seen:
+                    diagnostics["duplicate_in_batch"] += 1
                     continue
                 # Strip tracking fragments; retain the result path for relevant contact pages.
                 clean = parsed._replace(fragment="").geturl()
                 seen.add(domain)
                 fresh.append(clean)
+                diagnostics["accepted"] += 1
                 added += 1
                 if len(fresh) >= max(1, args.limit):
                     break
@@ -271,6 +297,7 @@ def main() -> int:
     if failures == len(query_items):
         raise RuntimeError("All public search queries failed; refusing to report a successful empty discovery run.")
     Path(args.output).write_text("\n".join(fresh) + ("\n" if fresh else ""), encoding="utf-8")
+    print("DISCOVERY_DIAGNOSTICS " + " ".join(f"{key}={value}" for key, value in diagnostics.items()))
     print(f"DISCOVERY_COMPLETE market={args.market} queries={len(query_items)} failed_queries={failures} fresh_domains={len(fresh)} output={args.output}")
     return 0
 
