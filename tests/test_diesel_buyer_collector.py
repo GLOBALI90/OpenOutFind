@@ -228,14 +228,14 @@ def test_osm_seed_merge_keeps_market_caches_separate_and_deduplicates(tmp_path, 
 
     monkeypatch.chdir(tmp_path)
     (tmp_path / "osm_iran_seeds.txt").write_text(
-        "# OSM attribution\\nhttps://iran-industrial.example\\nhttps://www.iran-industrial.example\\n",
+        "# OSM attribution\nhttps://iran-industrial.example\nhttps://www.iran-industrial.example\n",
         encoding="utf-8",
     )
     (tmp_path / "osm_iraq_seeds.txt").write_text(
-        "# OSM attribution\\nhttps://iraq-industrial.example\\n",
+        "# OSM attribution\nhttps://iraq-industrial.example\n",
         encoding="utf-8",
     )
-    (tmp_path / "iran_seeds.txt").write_text("https://existing-iran.example\\n", encoding="utf-8")
+    (tmp_path / "iran_seeds.txt").write_text("https://existing-iran.example\n", encoding="utf-8")
     (tmp_path / "iraq_seeds.txt").write_text("", encoding="utf-8")
 
     assert merger.main() == 0
