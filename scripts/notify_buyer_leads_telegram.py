@@ -150,8 +150,8 @@ def main() -> int:
         header.append("در این اجرا مشتری جدیدی برای ارسال وجود ندارد؛ از ارسال تکراری جلوگیری شد.")
 
     chunks: list[tuple[str, list[str]]] = [("\n\n".join(header), [])]
-    for row, key in pending:
-        block = _format_record(len(chunks[0][1]) + 1, row)
+    for index, (row, key) in enumerate(pending, 1):
+        block = _format_record(index, row)
         current = chunks[-1][0]
         if len(current) + len(block) + 4 > 3600:
             chunks.append((block, [key]))
