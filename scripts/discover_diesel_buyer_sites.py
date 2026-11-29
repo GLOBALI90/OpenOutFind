@@ -51,6 +51,24 @@ EGYPT_QUERIES = [
     '"Egypt diesel EN590 importers fuel distributors procurement"',
 ]
 
+IRAN_QUERIES = [
+    '"Iran diesel gasoil fuel importers distributors petroleum products company"',
+    '"Iran industrial diesel fuel procurement cement mining power plant company"',
+    '"Iran gasoil EN590 diesel buyer procurement refinery downstream company"',
+    '"Iran petroleum products trading distribution fuel terminal company"',
+    '"Iran شرکت واردکننده گازوئیل خریدار سوخت دیزل صنایع نیروگاه"',
+    '"Iran خرید گازوئیل صنعتی کارخانه سیمان معدن نیروگاه شرکت"',
+    '"Iran مناقصه خرید گازوئیل تامین سوخت ناوگان حمل و نقل"',
+]
+IRAQ_QUERIES = [
+    '"Iraq diesel gasoil importer fuel distributor petroleum products company"',
+    '"Iraq industrial diesel procurement cement mining power generation company"',
+    '"Iraq EN590 gasoil diesel fuel buyer procurement official company"',
+    '"Iraq petroleum products importers fuel storage terminal distributors"',
+    '"Iraq مستوردو الديزل والكازويل شركات توزيع المنتجات النفطية"',
+    '"Iraq شراء وقود الديزل للمصانع ومحطات الكهرباء وشركات التعدين"',
+    '"Iraq مناقصة تجهيز زيت الغاز الديزل شركات النفط والنقل"',
+]
 MOROCCO_QUERIES = [
     '"Morocco diesel gasoil importer procurement company official website"',
     '"Morocco petroleum products importers gasoil suppliers company"',
@@ -170,13 +188,13 @@ def search_rss(query: str) -> list[str]:
 
 def main() -> int:
     parser = argparse.ArgumentParser()
-    parser.add_argument("--market", choices=("Afghanistan", "Egypt", "Morocco"), required=True)
+    parser.add_argument("--market", choices=("Iran", "Iraq", "Afghanistan", "Egypt", "Morocco"), required=True)
     parser.add_argument("--output", default="discovered_seeds.txt")
     parser.add_argument("--limit", type=int, default=120)
     args = parser.parse_args()
 
     existing = read_existing_domains()
-    base_queries = {"Afghanistan": AFGHANISTAN_QUERIES, "Egypt": EGYPT_QUERIES, "Morocco": MOROCCO_QUERIES}[args.market]
+    base_queries = {"Iran": IRAN_QUERIES, "Iraq": IRAQ_QUERIES, "Afghanistan": AFGHANISTAN_QUERIES, "Egypt": EGYPT_QUERIES, "Morocco": MOROCCO_QUERIES}[args.market]
     source_queries = SOURCE_QUERIES[args.market]
     query_items = [("general_public_web", q) for q in base_queries] + source_queries
     print(f"SOURCE_QUERY_GROUPS market={args.market} general={len(base_queries)} curated={len(source_queries)}")
