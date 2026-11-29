@@ -15,7 +15,7 @@ on:
           - Iran
           - Iraq
           - Global
-        default: Iran + Iraq
+        default: Iran
       target_new_leads:
         description: "Maximum new companies to add in this batch (repeat runs deduplicate)"
         required: true
@@ -66,7 +66,7 @@ jobs:
           INPUT_SEEDS: ${{ inputs.seed_urls }}
         run: |
           set -euo pipefail
-          echo "MARKET=${INPUT_MARKET:-Iran + Iraq}" >> "$GITHUB_ENV"
+          echo "MARKET=${INPUT_MARKET:-Iran}" >> "$GITHUB_ENV"
           echo "TARGET_NEW=${INPUT_TARGET:-500}" >> "$GITHUB_ENV"
           printf '%s\n' "${INPUT_SEEDS:-}" > manual_seeds.txt
 
@@ -93,7 +93,7 @@ jobs:
           restore-keys: |
             diesel-checked-
 
-      - name: Discover relevant diesel buyer websites
+      - name: Discover buyers for Iranian refinery product families
         env:
           GOOGLE_SHEETS_API_URL: ${{ secrets.GOOGLE_SHEETS_API_URL }}
           GOOGLE_SHEETS_API_TOKEN: ${{ secrets.GOOGLE_SHEETS_API_TOKEN }}
