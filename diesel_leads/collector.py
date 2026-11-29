@@ -324,7 +324,7 @@ def collect_company(seed_url: str, market: str, max_pages: int = 5) -> dict | No
         for sector, terms in BUYER_SECTOR_TERMS.items()
     }
     qualified_sectors = {key: values for key, values in qualified_sectors.items() if values}
-    if not _is_qualified_buyer(product_hits, qualified_sectors):
+    if "diesel_gasoil" not in product_evidence or not _is_qualified_buyer(product_hits, qualified_sectors):
         print(
             f"REJECT_NOT_QUALIFIED_BUYER domain={host} pages_fetched={len(source_urls)} "
             f"fuel_product_hits={len(product_hits)} buyer_sector_hits={len(qualified_sectors)}"
@@ -383,7 +383,7 @@ def collect_company(seed_url: str, market: str, max_pages: int = 5) -> dict | No
         "contact_validation": "format_only_not_mailbox_verified" if emails else "not_found",
         "qualification_score": score,
         "source_urls": sorted(set(source_urls)),
-        "evidence_note": "At least one named refinery product and a relevant consumer/importer sector phrase were found on the public company website. This is a prospect signal, not confirmation of an active purchase, order volume, or the company’s physical country; verify during qualification.",
+        "evidence_note": "At least one diesel/gasoil product term and a relevant consumer/importer sector phrase were found on the public company website. This is a prospect signal, not confirmation of an active purchase, order volume, or the company’s physical country; verify during qualification.",
         "collected_at_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
     }
 
