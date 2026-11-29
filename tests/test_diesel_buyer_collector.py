@@ -165,7 +165,7 @@ def test_telegram_report_deduplicates_records_and_persists_sent_state(tmp_path, 
     leads_file = tmp_path / "leads.jsonl"
     row = {"lead_key": "stable-domain-key", "website": "https://buyer.example"}
     leads_file.write_text(
-        json.dumps(row) + "\\n" + json.dumps(row) + "\\n",
+        json.dumps(row) + "\n" + json.dumps(row) + "\n",
         encoding="utf-8",
     )
     state_file = tmp_path / "telegram_sent.txt"
