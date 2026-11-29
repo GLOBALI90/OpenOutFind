@@ -172,6 +172,10 @@ jobs:
           else
             python diesel_leads/collector.py --seeds diesel_seeds.txt --market "$MARKET" --max-pages "${{ inputs.max_pages_per_company || '3' }}" --max-domains 250 --max-seconds 3000 --target-new "$TARGET_NEW" --output diesel_leads.jsonl
           fi
+          if [[ ! -s diesel_leads.jsonl ]]; then
+            echo "::error::Crawler finished without producing a qualified company record. Review DOMAIN_START, PAGE_FETCH_FAILED, PAGE_BLOCKED_ROBOTS and REJECT_NOT_QUALIFIED_BUYER diagnostics."
+            exit 1
+          fi
 
       - name: Save new leads and refresh existing companies in Google Sheets
         env:
