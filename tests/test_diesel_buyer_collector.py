@@ -35,6 +35,7 @@ def test_discovery_excludes_publishers_reference_and_public_sector_domains():
         "https://www.britannica.com/",
         "https://www.state.gov/",
         "https://countryreports.org/",
+        "https://sky.wnba.com/premium-seating-all-inclusive-hospitality-sections",
         "https://news.example.com/",
         "https://procurement.example.gov/",
     ):
