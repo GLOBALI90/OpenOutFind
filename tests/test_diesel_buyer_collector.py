@@ -1,6 +1,7 @@
 from diesel_leads.collector import (
     _contact_data,
     _is_qualified_buyer,
+    _is_noncommercial_or_cultural_site,
     _normalise_phone,
 )
 
@@ -140,3 +141,18 @@ def test_sender_allows_only_diesel_category_from_multi_fuel_consumer_rows():
     }
     assert _qualified_buyer_row({**base, "diesel_evidence_terms": '["diesel"]'})
     assert not _qualified_buyer_row({**base, "diesel_evidence_terms": "[]", "fuel_product_categories": '["lpg"]'})
+
+
+
+def test_noncommercial_and_cultural_sites_are_excluded():
+    assert _is_noncommercial_or_cultural_site("citymuseum.example")
+    assert _is_noncommercial_or_cultural_site("business.example", "Official Cultural Center")
+    assert _is_noncommercial_or_cultural_site("college.example.edu")
+    assert not _is_noncommercial_or_cultural_site("industrial-fuels.example", "Industrial Fuel Procurement")
+
+
+def test_refinery_product_buyers_include_real_industrial_consumers():
+    assert _is_qualified_buyer(["fuel oil"], {"power_generation_energy": ["thermal power station"]})
+    assert _is_qualified_buyer(["naphtha"], {"chemical_processing": ["chemical processing plant"]})
+    assert _is_qualified_buyer(["diesel"], {"commercial_transport_fleets": ["commercial truck fleet fuel"]})
+    assert not _is_qualified_buyer(["diesel"], {})
