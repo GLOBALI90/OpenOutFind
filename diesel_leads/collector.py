@@ -331,6 +331,8 @@ def collect_company(seed_url: str, market: str, max_pages: int = 5) -> dict | No
         )
         return None
     sector_hits = qualified_sectors
+    purchase_terms = sector_hits.get("procurement_evidence", [])
+    purchase_intent_status = "explicit_procurement_signal" if purchase_terms else "industry_fit_only"
 
     emails, phones, whatsapp, wa_status, wa_evidence = _contact_data(" ".join(all_text), all_links)
     direct = bool(product_hits)
@@ -358,13 +360,16 @@ def collect_company(seed_url: str, market: str, max_pages: int = 5) -> dict | No
         "lead_segment": "Refinery product buyer research",
         "product_interest": ", ".join(product_categories),
         "fuel_product_categories": product_categories,
+        "product_family_count": len(product_categories),
+        "purchase_intent_status": purchase_intent_status,
+        "purchase_intent_evidence": purchase_terms,
         "fuel_product_evidence_terms": product_evidence,
         "lead_source": "public_company_website_research",
         "industry": ", ".join(sorted(sector_hits)),
         "email": "; ".join(emails),
         "phone": "; ".join(phones),
         "whatsapp": "; ".join(whatsapp),
-        "evidence": "Fuel products: " + ", ".join(product_hits) + "; sectors: " + ", ".join(sorted(sector_hits)),
+        "evidence": "Refinery products: " + ", ".join(product_hits) + "; buyer sectors: " + ", ".join(sorted(sector_hits)) + "; purchase intent: " + (", ".join(purchase_terms) if purchase_terms else "not found"),
         "lead_score": score,
         "collected_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "country": market if market in {"Iran", "Iraq", "Afghanistan", "Egypt", "Morocco"} else "",
