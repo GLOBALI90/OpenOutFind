@@ -13,6 +13,7 @@ import json
 import os
 import re
 import time
+from datetime import datetime, timedelta, timezone
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -51,7 +52,7 @@ FUEL_PRODUCT_TERMS = {
 EXISTING_COMPANY_DOMAINS: set[str] = set()
 SUCCESSFULLY_FETCHED_DOMAINS: set[str] = set()
 OSM_SEED_DOMAINS: set[str] = set()
-CHECKED_DOMAINS_FILE = Path('.cache/diesel_checked_domains_v2.txt')
+CHECKED_DOMAINS_FILE = Path('.cache/diesel_checked_domains_v3.tsv')
 
 BUYER_SECTOR_TERMS = {
     "fuel_importer_distributor": ("fuel importer", "diesel importer", "gasoil importer", "petroleum products importer", "refined products importer", "oil marketing company", "fuel distributor", "petroleum distributor", "bulk fuel buyer", "fuel procurement", "مستورد سوخت", "واردکننده فرآورده نفتی", "توزیع فرآورده نفتی", "واردکننده مشتقات نفتی", "خریدار فرآورده نفتی"),
@@ -389,7 +390,7 @@ def collect_company(seed_url: str, market: str, max_pages: int = 5) -> dict | No
         "contact_validation": "format_only_not_mailbox_verified" if emails else "not_found",
         "qualification_score": score,
         "source_urls": sorted(set(source_urls)),
-        "evidence_note": "At least one Iranian refinery petroleum product family and a relevant buyer, consumer, importer, distributor, or downstream-industry phrase were found on the public company website. This is a prospect signal, not proof of an active purchase, order volume, supply eligibility, or the company’s physical country; verify during qualification.",
+        "evidence_note": "At least one target refinery petroleum product family and a relevant buyer, consumer, importer, distributor, or downstream-industry phrase were found on the public company website. This is a prospect signal, not proof of an active purchase, order volume, supply eligibility, or the company’s physical country; verify during qualification.",
         "collected_at_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
     }
 
@@ -421,6 +422,7 @@ def main() -> int:
     deadline = started + max(60, args.max_seconds)
     domains_started = 0
     skipped_existing = 0
+    rejected_not_qualified = 0
 
     def write_checkpoint() -> None:
         temp_path = output_path.with_suffix(output_path.suffix + ".tmp")
@@ -459,27 +461,42 @@ def main() -> int:
             rows[row["lead_key"]] = row
             write_checkpoint()
             print(f"COMPANY_CHECKPOINT_SAVED domain={row['website_domain']} candidates={len(rows)} emails={len(row.get('commercial_emails', []))} phones={len(row.get('business_phones', []))} whatsapp={len(row.get('whatsapp_numbers', []))}")
+        else:
+            rejected_not_qualified += 1
         if domains_started % 10 == 0:
             print(f"CRAWL_PROGRESS inspected={domains_started} candidates={len(rows)} elapsed_seconds={int(time.monotonic()-started)}")
     write_checkpoint()
-    # Persist only domains whose public pages were fetched successfully.
-    # GitHub Actions cache restores this file before the next scheduled run.
-    CHECKED_DOMAINS_FILE.parent.mkdir(parents=True, exist_ok=True)
-    prior_checked = set()
+    # Successful fetch is not proof of buyer fit: retry unqualified sites after seven days.
+    cutoff = datetime.now(timezone.utc) - timedelta(days=7)
+    recent_checked: dict[str, str] = {}
     if CHECKED_DOMAINS_FILE.exists():
-        prior_checked = {
-            line.strip().lower().removeprefix("www.")
-            for line in CHECKED_DOMAINS_FILE.read_text(encoding="utf-8").splitlines()
-            if line.strip()
-        }
-    prior_checked.update(d.lower().removeprefix("www.") for d in SUCCESSFULLY_FETCHED_DOMAINS)
-    CHECKED_DOMAINS_FILE.write_text("\n".join(sorted(prior_checked)) + ("\n" if prior_checked else ""), encoding="utf-8")
-    print(f"CHECKED_DOMAIN_CACHE_SAVED total={len(prior_checked)} newly_fetched={len(SUCCESSFULLY_FETCHED_DOMAINS)}")
+        for line in CHECKED_DOMAINS_FILE.read_text(encoding="utf-8").splitlines():
+            parts = line.split("\\t", 1)
+            if len(parts) != 2:
+                continue
+            domain, checked_at = parts
+            try:
+                stamp = datetime.fromisoformat(checked_at.replace("Z", "+00:00"))
+            except ValueError:
+                continue
+            if stamp.tzinfo is None:
+                stamp = stamp.replace(tzinfo=timezone.utc)
+            if stamp >= cutoff:
+                recent_checked[domain.lower().removeprefix("www.")] = checked_at
+    checked_at = datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
+    for domain in SUCCESSFULLY_FETCHED_DOMAINS:
+        recent_checked[domain.lower().removeprefix("www.")] = checked_at
+    CHECKED_DOMAINS_FILE.parent.mkdir(parents=True, exist_ok=True)
+    CHECKED_DOMAINS_FILE.write_text(
+        "".join(f"{domain}\\t{stamp}\\n" for domain, stamp in sorted(recent_checked.items())),
+        encoding="utf-8",
+    )
+    print(f"CHECKED_DOMAIN_CACHE_SAVED total_recent_7d={len(recent_checked)} newly_fetched={len(SUCCESSFULLY_FETCHED_DOMAINS)}")
     all_emails = {v for row in rows.values() for v in row.get("commercial_emails", []) if v}
     all_phones = {v for row in rows.values() for v in row.get("business_phones", []) if v}
     all_whatsapp = {v for row in rows.values() for v in row.get("whatsapp_numbers", []) if v}
     print(f"CONTACT_EXTRACTION_SUMMARY candidates={len(rows)} companies_with_email={sum(bool(row.get('commercial_emails')) for row in rows.values())} unique_emails={len(all_emails)} companies_with_phone={sum(bool(row.get('business_phones')) for row in rows.values())} unique_phone_numbers={len(all_phones)} companies_with_whatsapp={sum(bool(row.get('whatsapp_numbers')) for row in rows.values())} unique_whatsapp_numbers={len(all_whatsapp)}")
-    print(f"CRAWL_DIAGNOSTICS inspected_domains={domains_started} successful_domains={len(SUCCESSFULLY_FETCHED_DOMAINS)} skipped_existing={skipped_existing} elapsed_seconds={int(time.monotonic()-started)}")
+    print(f"CRAWL_DIAGNOSTICS inspected_domains={domains_started} successful_domains={len(SUCCESSFULLY_FETCHED_DOMAINS)} skipped_existing={skipped_existing} rejected_not_qualified={rejected_not_qualified} elapsed_seconds={int(time.monotonic()-started)}")
     print(f"PARTIAL_RESULTS_CHECKPOINTED path={output_path} candidates={len(rows)}")
     print(f"Collected {len(rows)} unique company record(s): {len(rows)} new candidate(s).")
     return 0
