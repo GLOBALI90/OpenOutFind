@@ -7,16 +7,41 @@ from diesel_leads.collector import (
 
 
 
-def test_discovery_keeps_curated_query_hits_for_full_site_validation():
+def test_discovery_curated_queries_are_not_a_filter_bypass():
     from scripts.discover_diesel_buyer_sites import _should_queue_for_full_site_verification
 
-    # RSS cards often omit the product name even when the curated query is specific.
-    assert _should_queue_for_full_site_verification("purchase_intent", False, False)
+    # Sparse snippets can pass when there is at least one meaningful clue.
+    assert _should_queue_for_full_site_verification("purchase_intent", False, False, True)
     assert _should_queue_for_full_site_verification("industrial_consumers", True, False)
-    # General web results still need an explicit buyer signal to avoid broad noise.
     assert _should_queue_for_full_site_verification("general_public_web", False, True)
+    # No-signal curated/general results and product-only general results are rejected.
+    assert not _should_queue_for_full_site_verification("purchase_intent", False, False)
     assert not _should_queue_for_full_site_verification("general_public_web", False, False)
     assert not _should_queue_for_full_site_verification("general_public_web", True, False)
+
+
+def test_discovery_excludes_publishers_reference_and_public_sector_domains():
+    from scripts.discover_diesel_buyer_sites import _is_excluded_discovery_result
+
+    for url in (
+        "https://www.reuters.com/world/",
+        "https://www.cnn.com/business/",
+        "https://www.aljazeera.com/news/",
+        "https://www.iranintl.com/",
+        "https://www.cbsnews.com/",
+        "https://archive.org/",
+        "https://www.britannica.com/",
+        "https://www.state.gov/",
+        "https://countryreports.org/",
+        "https://news.example.com/",
+        "https://procurement.example.gov/",
+    ):
+        assert _is_excluded_discovery_result(url)
+    assert not _is_excluded_discovery_result(
+        "https://www.example-energy.com/",
+        "Industrial Fuel Procurement",
+        "Official petroleum products importer and distributor",
+    )
 
 def test_phone_normalisation_rejects_long_ids_and_dates():
     assert _normalise_phone("+27 82 123 4567") == "+27821234567"
