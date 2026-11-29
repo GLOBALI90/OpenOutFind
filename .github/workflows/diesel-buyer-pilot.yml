@@ -15,7 +15,7 @@ on:
           - Iran
           - Iraq
           - Global
-        default: Iran
+        default: Iran + Iraq
       target_new_leads:
         description: "Maximum new companies to add in this batch (repeat runs deduplicate)"
         required: true
@@ -66,7 +66,7 @@ jobs:
           INPUT_SEEDS: ${{ inputs.seed_urls }}
         run: |
           set -euo pipefail
-          echo "MARKET=${INPUT_MARKET:-Iran}" >> "$GITHUB_ENV"
+          echo "MARKET=${INPUT_MARKET:-Iran + Iraq}" >> "$GITHUB_ENV"
           echo "TARGET_NEW=${INPUT_TARGET:-500}" >> "$GITHUB_ENV"
           printf '%s\n' "${INPUT_SEEDS:-}" > manual_seeds.txt
 
@@ -88,12 +88,12 @@ jobs:
       - name: Restore previously checked domains
         uses: actions/cache@v4
         with:
-          path: .cache/diesel_checked_domains_v2.txt
+          path: .cache/diesel_checked_domains_v3.tsv
           key: diesel-checked-${{ github.run_id }}
           restore-keys: |
             diesel-checked-
 
-      - name: Discover buyers for Iranian refinery product families
+      - name: Discover buyers in Iran and Iraq across refinery product families
         env:
           GOOGLE_SHEETS_API_URL: ${{ secrets.GOOGLE_SHEETS_API_URL }}
           GOOGLE_SHEETS_API_TOKEN: ${{ secrets.GOOGLE_SHEETS_API_TOKEN }}
@@ -145,7 +145,12 @@ jobs:
           Path("diesel_seeds.txt").write_text("\n".join(ordered) + ("\n" if ordered else ""), encoding="utf-8")
           print(f"SEED_LIST_READY unique_company_domains={len(ordered)}")
           PY
-          echo "DISCOVERED_SEED_URLS=$(grep -Ec '^https?://' diesel_seeds.txt || true)"
+          SEED_COUNT=$(grep -Ec '^https?://' diesel_seeds.txt || true)
+          echo "DISCOVERED_SEED_URLS=$SEED_COUNT"
+          if [[ "$SEED_COUNT" -eq 0 ]]; then
+            echo "::error::Discovery returned zero usable company websites for the selected market. Collection was not attempted; inspect DISCOVERY_DIAGNOSTICS."
+            exit 1
+          fi
 
       - name: Collect and deduplicate company records
         id: collect
