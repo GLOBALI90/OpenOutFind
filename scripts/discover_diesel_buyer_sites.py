@@ -1,8 +1,9 @@
-"""Discover fresh public company websites for diesel/gasoil buyer research.
+"""Discover public company websites relevant to buyers of Iranian refinery products.
 
-Uses Bing's public RSS search endpoint (no API key). It excludes domains already
-stored in Leads and domains successfully fetched by the crawler in prior runs. No social login, private data, or
-outbound messaging is used.
+Uses Bing's public RSS search endpoint (no API key). Iran queries cover the refinery
+product portfolio rather than diesel alone. It excludes domains already stored in
+Leads and domains successfully fetched by the crawler. No social login, private data,
+or outbound messaging is used.
 """
 from __future__ import annotations
 
