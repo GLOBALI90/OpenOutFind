@@ -156,3 +156,24 @@ def test_refinery_product_buyers_include_real_industrial_consumers():
     assert _is_qualified_buyer(["naphtha"], {"chemical_processing": ["chemical processing plant"]})
     assert _is_qualified_buyer(["diesel"], {"commercial_transport_fleets": ["commercial truck fleet fuel"]})
     assert not _is_qualified_buyer(["diesel"], {})
+
+
+def test_telegram_report_deduplicates_records_and_persists_sent_state(tmp_path, monkeypatch):
+    import json
+    from scripts import notify_buyer_leads_telegram as notifier
+
+    leads_file = tmp_path / "leads.jsonl"
+    row = {"lead_key": "stable-domain-key", "website": "https://buyer.example"}
+    leads_file.write_text(
+        json.dumps(row) + "\\n" + json.dumps(row) + "\\n",
+        encoding="utf-8",
+    )
+    state_file = tmp_path / "telegram_sent.txt"
+    monkeypatch.setattr(notifier, "FILE", leads_file)
+    monkeypatch.setattr(notifier, "SENT_STATE", state_file)
+
+    records = notifier.read_records()
+    assert len(records) == 1
+    key = notifier._record_key(records[0])
+    notifier._save_sent({key})
+    assert notifier._load_sent() == {key}
