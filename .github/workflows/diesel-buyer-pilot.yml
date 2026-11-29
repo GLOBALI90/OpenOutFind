@@ -131,11 +131,11 @@ jobs:
               urls = [line.strip() for line in Path("osm_iran_seeds.txt").read_text(encoding="utf-8").splitlines()
                       if line.strip().startswith(("http://", "https://"))]
               Path(".cache/osm_iran_domains.txt").write_text(
-                  "\\n".join(sorted({(urlparse(url).hostname or "").lower().removeprefix("www.") for url in urls if urlparse(url).hostname})) + "\\n",
+                  "\n".join(sorted({(urlparse(url).hostname or "").lower().removeprefix("www.") for url in urls if urlparse(url).hostname})) + "\n",
                   encoding="utf-8",
               )
               with Path("iran_seeds.txt").open("a", encoding="utf-8") as out:
-                  out.write("".join(url + "\\n" for url in urls))
+                  out.write("".join(url + "\n" for url in urls))
               PY
               python scripts/discover_osm_industrial_sites.py --market Iraq --output osm_iraq_seeds.txt --cache-file .cache/osm_iraq_seeds.txt --max-age-days 7
               python - <<'PY'
@@ -144,11 +144,11 @@ jobs:
               urls = [line.strip() for line in Path("osm_iraq_seeds.txt").read_text(encoding="utf-8").splitlines()
                       if line.strip().startswith(("http://", "https://"))]
               Path(".cache/osm_iraq_domains.txt").write_text(
-                  "\\n".join(sorted({(urlparse(url).hostname or "").lower().removeprefix("www.") for url in urls if urlparse(url).hostname})) + "\\n",
+                  "\n".join(sorted({(urlparse(url).hostname or "").lower().removeprefix("www.") for url in urls if urlparse(url).hostname})) + "\n",
                   encoding="utf-8",
               )
               with Path("iraq_seeds.txt").open("a", encoding="utf-8") as out:
-                  out.write("".join(url + "\\n" for url in urls))
+                  out.write("".join(url + "\n" for url in urls))
               PY
               cat .cache/osm_iran_domains.txt .cache/osm_iraq_domains.txt > .cache/osm_seed_domains.txt
               python - <<'PY'
@@ -176,7 +176,7 @@ jobs:
               ;;
           esac
           printf 'product_family,source_platform,title,url,snippet\n' > social_buyer_evidence.csv
-          printf 'domain,source\n' > osm_buyer_evidence.csv
+          if [[ ! -f osm_buyer_evidence.csv ]]; then printf 'domain,source\n' > osm_buyer_evidence.csv; fi
           python - <<'PY'
           from pathlib import Path
           from urllib.parse import urlsplit, urldefrag
