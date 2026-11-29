@@ -52,13 +52,28 @@ EGYPT_QUERIES = [
 ]
 
 IRAN_QUERIES = [
-    '"Iran diesel gasoil fuel importers distributors petroleum products company"',
-    '"Iran industrial diesel fuel procurement cement mining power plant company"',
-    '"Iran gasoil EN590 diesel buyer procurement refinery downstream company"',
-    '"Iran petroleum products trading distribution fuel terminal company"',
-    '"Iran شرکت واردکننده گازوئیل خریدار سوخت دیزل صنایع نیروگاه"',
-    '"Iran خرید گازوئیل صنعتی کارخانه سیمان معدن نیروگاه شرکت"',
-    '"Iran مناقصه خرید گازوئیل تامین سوخت ناوگان حمل و نقل"',
+    '"Iran petroleum refinery products buyers procurement naphtha fuel oil sulfur solvent LPG bitumen"',
+    '"Iran petroleum products purchase tender RFQ procurement refinery products"',
+    '"Iran naphtha buyer petrochemical feedstock procurement company"',
+    '"Iran fuel oil mazut industrial power plant cement buyer procurement"',
+    '"Iran LPG propane butane bulk buyer importer distributor procurement"',
+    '"Iran sulfur granules sulfuric acid fertilizer manufacturer procurement buyer"',
+    '"Iran petroleum solvent 402 406 410 buyer paint resin adhesive manufacturer"',
+    '"Iran vacuum bottom vacuum residue bitumen asphalt producer buyer"',
+    '"Iran isorecycle isofeed lubcut base oil lubricant manufacturer buyer"',
+    '"Iran kerosene jet fuel aviation fuel procurement buyer airport"',
+    '"Iran gasoline petrol wholesale distribution fuel company procurement"',
+    '"Iran refinery products industrial consumers manufacturers importers distributors"',
+    '"خریدار فرآورده های نفتی پالایشگاهی ایران درخواست خرید مناقصه"',
+    '"خریدار نفتا سبک سنگین پالایشگاه پتروشیمی خوراک خرید"',
+    '"خریدار نفت کوره مازوت نیروگاه کارخانه سیمان صنایع"',
+    '"خریدار گاز مایع پروپان بوتان خرید عمده ایران"',
+    '"خریدار گوگرد گرانول کارخانه اسید سولفوریک کود شیمیایی"',
+    '"خریدار حلال نفتی 402 406 410 تولیدکننده رنگ رزین چسب"',
+    '"خریدار وکیوم باتوم وکیوم رزید کارخانه قیر آسفالت"',
+    '"خریدار آیزوریسایکل ایزوفید لوبکات برش روغنی تولید روغن پایه"',
+    '"خریدار نفت سفید سوخت جت ATK JP4 شرکت سوخت رسانی"',
+    '"مناقصه خرید فرآورده های نفتی پالایشگاهی شرکت های صنعتی ایران"',
 ]
 IRAQ_QUERIES = [
     '"Iraq diesel gasoil importer fuel distributor petroleum products company"',
@@ -115,7 +130,12 @@ AFGHANISTAN_SOURCE_QUERIES = [
 ]
 
 SOURCE_QUERIES = {
-    "Iran": [("fuel_importers", "Iran licensed petroleum products distributors diesel gasoil importers official company"), ("industrial_consumers", "Iran cement mining power plant transport fleet diesel fuel procurement company"), ("purchase_intent", "Iran diesel gasoil EN590 purchase tender procurement RFQ company")],
+    "Iran": [
+        ("all_refinery_products", "Iran refinery petroleum products naphtha fuel oil LPG gasoline kerosene jet fuel sulfur solvents vacuum bottoms isorecycle lubcut buyers consumers procurement"),
+        ("industrial_consumers", "Iran industrial manufacturers power plants cement asphalt paint resin fertilizer lubricant petrochemical companies buying petroleum refinery products"),
+        ("purchase_intent", "Iran refinery petroleum products purchase tender RFQ procurement notice buyer request quotation"),
+        ("product_specific_buyers", "Iran naphtha sulfur petroleum solvent vacuum bottom isorecycle lubcut LPG propane butane fuel oil buyer importer distributor"),
+    ],
     "Iraq": [("fuel_importers", "Iraq petroleum products diesel gasoil importers distributors official company"), ("industrial_consumers", "Iraq cement mining power plants logistics diesel procurement company"), ("purchase_intent", "Iraq diesel gasoil EN590 purchase tender procurement RFQ company")],
     "Afghanistan": AFGHANISTAN_SOURCE_QUERIES,
     "Egypt": [
@@ -212,7 +232,7 @@ def main() -> int:
             for result in urls:
                 url = result["url"]
                 searchable = result["title"] + " " + result["description"]
-                fuel_signal = any(term in searchable for term in ("diesel", "gasoil", "gas oil", "fuel", "petroleum", "en590", "گازوئیل", "سوخت", "الديزل", "الكازويل", "carburant"))
+                fuel_signal = any(term in searchable for term in ("petroleum", "refinery", "naphtha", "fuel oil", "mazut", "lpg", "propane", "butane", "sulfur", "sulphur", "solvent", "vacuum", "isorecycle", "lubcut", "kerosene", "jet fuel", "gasoline", "diesel", "gasoil", "gas oil", "بنزین", "نفتا", "نفت کوره", "مازوت", "گاز مایع", "پروپان", "بوتان", "گوگرد", "حلال", "وکیوم", "آیزوریسایکل", "لوبکات", "نفت سفید", "سوخت جت", "گازوئیل", "فرآورده نفتی", "مشتقات نفتی"))
                 buyer_signal = any(term in searchable for term in ("company", "companies", "import", "distribut", "procurement", "purchase", "buyer", "industrial", "plant", "terminal", "مستورد", "شرکت", "خرید", "مصنع", "شركة", "مناقصة"))
                 if not (fuel_signal and buyer_signal):
                     continue
