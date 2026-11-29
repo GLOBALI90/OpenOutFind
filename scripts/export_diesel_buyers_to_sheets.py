@@ -181,7 +181,7 @@ def main() -> int:
         merged["email"] = _merge_text(previous.get("email"), list(record.get("commercial_emails") or []))
         merged["phone"] = _merge_text(previous.get("phone"), list(record.get("business_phones") or []))
         merged["product_interest"] = _merge_text(previous.get("product_interest"), [str(record.get("product_interest") or "")])
-        merged["lead_segment"] = str(record.get("lead_segment") or "Afghanistan multi-fuel buyer research")
+        merged["lead_segment"] = str(record.get("lead_segment") or "Iran-Iraq refinery petroleum products buyer research")
         merged_records.append(merged)
 
     headers = list(dict.fromkeys(key for row in merged_records for key in row))
