@@ -71,11 +71,10 @@ INDUSTRY_TERMS = (
 EXPLICIT_DEMAND_TERMS = (
     "request for quotation", "request for quote", "rfq", "request for proposal",
     "purchase request", "buying request", "purchase requirement", "tender for supply",
-    "supply tender", "procurement notice", "looking for supplier", "looking for suppliers",
-    "supplier required", "seeking a supplier", "we need to buy", "require supply of",
+    "supply tender", "procurement notice", "we need to buy", "require supply of",
     "invitation to bid", "درخواست خرید", "درخواست تأمین", "نیازمند خرید",
     "نیاز به تأمین", "استعلام قیمت", "مناقصه خرید", "طلب شراء", "طلب توريد",
-    "طلب عرض أسعار", "نبحث عن مورد", "مطلوب توريد", "مناقصة توريد",
+    "طلب عرض أسعار", "مطلوب توريد", "مناقصة توريد",
 )
 SUPPLIER_SEARCH_TERMS = (
     "looking for supplier", "looking for suppliers", "supplier required",
