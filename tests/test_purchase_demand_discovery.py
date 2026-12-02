@@ -13,7 +13,7 @@ def test_explicit_purchase_request_is_separated_from_industrial_candidate():
     )
     assert row is not None
     assert row["demand_status"] == "explicit_purchase_request"
-    assert row["purchase_intent_verified"] is True
+    assert row["explicit_demand_language_found"] is True
     assert "sulfur" in row["products"]
     assert row["deadline_status"] == "open_or_deadline_signal_check_date"
 
@@ -25,7 +25,7 @@ def test_factory_and_knowledge_based_company_are_potential_buyers_not_confirmed_
     )
     assert row is not None
     assert row["demand_status"] == "potential_industrial_buyer"
-    assert row["purchase_intent_verified"] is False
+    assert row["explicit_demand_language_found"] is False
     assert "naphtha" in row["products"]
 
 
@@ -35,7 +35,7 @@ def test_supplier_search_signal_is_distinct_from_rfq():
     )
     assert row is not None
     assert row["demand_status"] == "supplier_search_signal"
-    assert row["purchase_intent_verified"] is True
+    assert row["explicit_demand_language_found"] is True
 
 
 def test_supplier_registration_alone_never_counts_as_active_purchase_request():
@@ -44,7 +44,7 @@ def test_supplier_registration_alone_never_counts_as_active_purchase_request():
     )
     assert row is not None
     assert row["demand_status"] == "potential_industrial_buyer"
-    assert row["purchase_intent_verified"] is False
+    assert row["explicit_demand_language_found"] is False
 
 
 def test_irrelevant_page_without_refinery_product_is_rejected():
