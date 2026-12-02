@@ -207,7 +207,7 @@ def classify_page(text: str) -> dict[str, object] | None:
         "industry_evidence": industries[:12],
         "demand_evidence_terms": evidence_terms[:12],
         "deadline_status": deadline_status,
-        "purchase_intent_verified": bool(explicit or supplier_search),
+        "explicit_demand_language_found": bool(explicit or supplier_search),
     }
 
 
