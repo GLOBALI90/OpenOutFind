@@ -215,8 +215,8 @@ def _write_outputs(records: list[dict], jsonl_path: Path, csv_path: Path) -> Non
     jsonl_path.write_text("".join(json.dumps(row, ensure_ascii=False) + "\n" for row in records), encoding="utf-8")
     fields = [
         "company_name", "market", "demand_status", "demand_type", "products",
-        "industry_evidence", "demand_evidence_terms", "deadline_status",
-        "email", "phone", "source_url", "source_title", "checked_at_utc",
+        "industry_evidence", "demand_evidence_terms", "evidence_excerpt", "deadline_status",
+        "deadline_excerpt", "email", "phone", "source_url", "source_title", "checked_at_utc",
     ]
     with csv_path.open("w", encoding="utf-8-sig", newline="") as handle:
         writer = csv.DictWriter(handle, fieldnames=fields)
@@ -241,7 +241,14 @@ def main() -> int:
         try:
             for result in search_rss(query)[:12]:
                 url = canonical_url(result.get("url", ""))
-                if not url or _is_excluded_discovery_result(url, result.get("title", ""), result.get("description", "")):
+                if not url:
+                    continue
+                title_snippet = (result.get("title", "") + " " + result.get("description", "")).lower()
+                host = urlsplit(url).hostname or ""
+                official_tender_source = host.endswith((".gov", ".gov.ir", ".gov.iq")) and any(
+                    term in title_snippet for term in ("tender", "procurement", "rfq", "مناقصه", "طلب شراء", "مناقصة")
+                )
+                if _is_excluded_discovery_result(url, result.get("title", ""), result.get("description", "")) and not official_tender_source:
                     continue
                 candidates.setdefault(url, (market, result))
         except Exception as exc:
@@ -265,6 +272,17 @@ def main() -> int:
         classification = classify_page(text_content)
         if not classification:
             continue
+        evidence_excerpt = ""
+        for term in classification.get("demand_evidence_terms", []):
+            position = text_content.lower().find(str(term).lower())
+            if position >= 0:
+                evidence_excerpt = re.sub(r"\\s+", " ", text_content[max(0, position - 100):position + 220]).strip()
+                break
+        deadline_match = re.search(
+            r"(?i)(?:deadline|closing date|submission date|مهلت(?: ارسال)?|آخرین مهلت|آخر موعد للتقديم)[^.!?؛\\n]{0,180}",
+            text_content,
+        )
+        deadline_excerpt = re.sub(r"\\s+", " ", deadline_match.group(0)).strip() if deadline_match else ""
         emails = list(dict.fromkeys(EMAIL_RE.findall(text_content)))[:8]
         phones = list(dict.fromkeys(re.sub(r"\s+", " ", value).strip() for value in PHONE_RE.findall(text_content)))[:8]
         title = str(page.get("title") or result.get("title") or "")
@@ -275,6 +293,8 @@ def main() -> int:
             "company_name": (page.get("meta", {}).get("og:site_name") or title or domain)[:240],
             "market": market,
             **classification,
+            "evidence_excerpt": evidence_excerpt[:360],
+            "deadline_excerpt": deadline_excerpt[:220],
             "email": emails,
             "phone": phones,
             "source_url": url,
