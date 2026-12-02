@@ -148,9 +148,16 @@ def _fetch_public_page(url: str, timeout: int = 12) -> tuple[str, str]:
     robot = urllib.robotparser.RobotFileParser()
     robot.set_url(robots_url)
     try:
-        robot.read()
+        with urllib.request.urlopen(robots_url, timeout=8) as response:
+            robots_payload = response.read(256_000)
+        robot.parse(robots_payload.decode("utf-8", errors="replace").splitlines())
+    except urllib.error.HTTPError as exc:
+        if exc.code == 404:
+            robot.parse([])
+        else:
+            # Fail closed when the site's access policy cannot be checked.
+            return "", "robots_unavailable"
     except (OSError, urllib.error.URLError, TimeoutError):
-        # Fail closed when the site's access policy cannot be checked.
         return "", "robots_unavailable"
     if not robot.can_fetch("RojanGlobalRefineryProductsResearch/1.0", url):
         return "", "blocked_robots"
