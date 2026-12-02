@@ -74,6 +74,8 @@ def main() -> int:
         lines.append(
             f"\n{index}) {row.get('company_name') or 'نامشخص'} | {row.get('market') or 'نامشخص'}"
             f"\nوضعیت: {row.get('demand_status')} | محصول: {products or 'نامشخص'}"
+            f"\nمدرک صفحه: {row.get('evidence_excerpt') or 'عبارت مدرک استخراج نشد'}"
+            f"\nمهلت: {row.get('deadline_excerpt') or row.get('deadline_status') or 'اعلام نشده'}"
             f"\nایمیل: {emails} | تلفن: {phones}"
             f"\nمنبع: {row.get('source_url')}"
         )
