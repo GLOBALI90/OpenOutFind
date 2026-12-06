@@ -82,3 +82,19 @@ def test_output_files_are_written_without_losing_evidence(tmp_path):
         exported = next(csv.DictReader(handle))
     assert exported["source_url"] == "https://example.com/rfq"
     assert "diesel_gasoil" in exported["products"]
+
+
+def test_direct_script_invocation_resolves_sibling_imports():
+    import subprocess
+    import sys
+    from pathlib import Path
+
+    script_path = Path(__file__).resolve().parents[1] / "scripts" / "discover_purchase_demands.py"
+    result = subprocess.run(
+        [sys.executable, str(script_path), "--help"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode == 0, result.stderr
+    assert "--max-pages" in result.stdout
