@@ -21,11 +21,22 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urlsplit, urlunsplit
 
-from scripts.discover_diesel_buyer_sites import (
-    USER_AGENT,
-    _is_excluded_discovery_result,
-    search_rss,
-)
+# Support both direct execution (python scripts/discover_purchase_demands.py)
+# and module execution (python -m scripts.discover_purchase_demands).
+try:
+    from discover_diesel_buyer_sites import (
+        USER_AGENT,
+        _is_excluded_discovery_result,
+        search_rss,
+    )
+except ModuleNotFoundError as exc:
+    if exc.name != "discover_diesel_buyer_sites":
+        raise
+    from scripts.discover_diesel_buyer_sites import (
+        USER_AGENT,
+        _is_excluded_discovery_result,
+        search_rss,
+    )
 
 # Six bounded searches per scheduled run: three focused searches for each market.
 # Queries intentionally cover direct factory requirements as well as formal RFQs.
