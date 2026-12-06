@@ -83,7 +83,11 @@ jobs:
           fi
 
       - name: Validate collector scripts
-        run: python -m py_compile scripts/discover_diesel_buyer_sites.py scripts/discover_osm_industrial_sites.py scripts/merge_osm_company_seeds.py diesel_leads/collector.py scripts/export_diesel_buyers_to_sheets.py scripts/notify_buyer_leads_telegram.py scripts/discover_purchase_demands.py scripts/notify_purchase_demands_telegram.py
+        run: |
+          set -euo pipefail
+          python -m py_compile scripts/discover_diesel_buyer_sites.py scripts/discover_osm_industrial_sites.py scripts/merge_osm_company_seeds.py diesel_leads/collector.py scripts/export_diesel_buyers_to_sheets.py scripts/notify_buyer_leads_telegram.py scripts/discover_purchase_demands.py scripts/notify_purchase_demands_telegram.py
+          # py_compile does not resolve imports; this catches direct-script import failures.
+          python scripts/discover_purchase_demands.py --help
 
       - name: Restore previously checked domains
         uses: actions/cache@v4
